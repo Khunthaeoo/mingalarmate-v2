@@ -1,0 +1,26 @@
+# Environment secrets (keep .env.example templates only)
+.env
+.env.*
+!.env.example
+!backend/.env.example
+backend/.env
+
+# Python cache & virtual environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Logs & Node modules
+*.log
+node_modules/
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

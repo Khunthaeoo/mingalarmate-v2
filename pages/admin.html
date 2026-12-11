@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MingalarMate Administrator Dashboard: manage registered students, published articles, PDF vector knowledge base, and student feedback.">
+  <title>Admin Dashboard — MingalarMate</title>
+  <link rel="stylesheet" href="../assets/css/style.css?v=2.2">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg">
+  <style>
+    .admin-tab {
+      background: none;
+      border: none;
+      padding: 0.75rem 1.25rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--color-text-muted);
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .admin-tab:hover {
+      color: var(--color-primary);
+    }
+    .admin-tab.active {
+      color: var(--color-primary);
+      border-bottom: 3px solid var(--color-primary);
+      font-weight: 700;
+    }
+    .toolbar-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      background: var(--color-surface);
+      padding: 1rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+    .toolbar-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      flex: 1;
+    }
+    .toolbar-input {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-family: inherit;
+      min-width: 220px;
+    }
+    .toolbar-select {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-family: inherit;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+    .role-badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .role-badge-admin {
+      background: #EDE7F6;
+      color: #5E35B1;
+      border: 1px solid #D1C4E9;
+    }
+    .role-badge-student {
+      background: #E0F2F1;
+      color: #00796B;
+      border: 1px solid #B2DFDB;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .status-badge-published {
+      background: #E8F5E9;
+      color: #2E7D32;
+      border: 1px solid #C8E6C9;
+    }
+    .status-badge-draft {
+      background: #FFF8E1;
+      color: #F57F17;
+      border: 1px solid #FFECB3;
+    }
+    .table-action-btn {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.78rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .table-action-btn:hover {
+      background: var(--color-surface-subtle);
+      border-color: var(--color-primary);
+    }
+    .pagination-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      font-size: 0.88rem;
+      color: var(--color-text-muted);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9998;
+      padding: 1rem;
+    }
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: var(--radius-md);
+      max-width: 650px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body {
+      padding: 1.25rem;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      background: var(--color-surface-subtle);
+    }
+  </style>
+</head>
+<body>
+  <!-- Accessible skip link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Shared Site Header -->
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="../index.html" class="site-brand" aria-label="MingalarMate Home">
+        <img src="../assets/images/logo.svg" alt="" class="brand-icon" width="36" height="36">
+        <span class="brand-text">
+          <span class="brand-title">MingalarMate</span>
+          <span class="brand-subtitle">Platform Admin</span>
+        </span>
+      </a>
+
+      <!-- Mobile Navigation Hamburger Button -->
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-icon"></span>
+      </button>
+
+      <!-- Primary Navigation -->
+      <nav id="primary-navigation" class="site-nav" aria-label="Main menu">
+        <ul class="nav-list">
+          <li><a href="../index.html" class="nav-link" data-i18n="nav.home">Home</a></li>
+          <li><a href="study-in-taiwan.html" class="nav-link" data-i18n="nav.study">Study</a></li>
+          <li><a href="living-in-taiwan.html" class="nav-link" data-i18n="nav.living">Living</a></li>
+          <li><a href="part-time-jobs.html" class="nav-link" data-i18n="nav.jobs">Jobs</a></li>
+          <li><a href="about.html" class="nav-link" data-i18n="nav.about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="main-content" class="main-content">
+    
+    <!-- Page Header Banner -->
+    <header class="page-banner">
+      <div class="container page-banner-content">
+        <span class="badge" data-i18n="admin.badge">Platform Administration</span>
+        <h1 class="page-title" data-i18n="admin.title">MingalarMate Administrator Console</h1>
+        <p class="page-lead">
+          Manage registered student accounts, platform events, Information Center guides, PDF vector knowledge base, and student feedback.
+        </p>
+        <div class="page-meta">
+          <span>🔒 Access: Verified Administrator Only</span>
+          <span>•</span>
+          <span>Database: Supabase PostgreSQL & pgvector</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container section">
+
+      <!-- Admin Access Restriction Guard (Shown until verified admin) -->
+      <div id="admin-auth-guard" style="max-width: 620px; margin: 2rem auto; text-align: center;">
+        <div class="card" style="padding: var(--space-2xl); border-top: 5px solid var(--color-primary); box-shadow: var(--shadow-md);">
+          <div style="font-size: 3rem; margin-bottom: 0.5rem;" id="guard-icon">🔒</div>
+          <h2 id="guard-title" style="margin-bottom: 0.5rem; color: var(--color-text);" data-i18n="admin.guardTitle">Administrator Access Required</h2>
+          <p id="guard-desc" style="color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: var(--space-lg);" data-i18n="admin.guardDesc">
+            This management console is restricted to verified MingalarMate platform administrators. You must sign in with an account that has Admin privileges.
+          </p>
+
+          <div id="guard-actions" style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+            <button id="btn-guard-signin" class="btn btn-primary" style="padding: 0.6rem 1.4rem;">
+              🔑 <span data-i18n="nav.signIn">Sign In</span>
+            </button>
+            <a href="../index.html" class="btn btn-secondary" style="padding: 0.6rem 1.4rem;">
+              🏠 <span data-i18n="nav.home">Home</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Protected Admin Content Area (Hidden until verified admin) -->
+      <div id="admin-content-area" style="display: none;">
+
+        <!-- Metrics Row -->
+        <div class="grid-4" style="margin-bottom: var(--space-2xl);">
+          <div class="card" style="border-top: 4px solid var(--color-primary); text-align: center;">
+            <div style="font-size: 2.2rem; font-weight: 800; color: var(--color-primary);" id="metric-students">--</div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--color-text-muted);" data-i18n="admin.metricStudents">Registered Students</div>
+          </div>
+
+          <div class="card" style="border-top: 4px solid var(--color-accent); text-align: center;">
+            <div style="font-size: 2.2rem; font-weight: 800; color: var(--color-accent);" id="metric-articles">--</div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--color-text-muted);" data-i18n="admin.metricArticles">Published Articles</div>
+          </div>
+
+          <div class="card" style="border-top: 4px solid #D47334; text-align: center;">
+            <div style="font-size: 2.2rem; font-weight: 800; color: #D47334;" id="metric-chunks">--</div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--color-text-muted);" data-i18n="admin.metricChunks">pgvector Chunks</div>
+          </div>
+
+          <div class="card" style="border-top: 4px solid #1B6A64; text-align: center;">
+            <div style="font-size: 2.2rem; font-weight: 800; color: #1B6A64;" id="metric-rating">⭐ --</div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--color-text-muted);" data-i18n="admin.metricRating">Avg AI Satisfaction</div>
+          </div>
+        </div>
+
+        <!-- Management Navigation Tabs -->
+        <div style="display: flex; gap: 0.5rem; border-bottom: 2px solid var(--color-border); margin-bottom: var(--space-xl); overflow-x: auto;">
+          <button class="admin-tab active" data-tab="tab-users">
+            👥 <span data-i18n="admin.tabUsers">Registered Students</span>
+          </button>
+          <button class="admin-tab" data-tab="tab-events">
+            📅 <span data-i18n="admin.tabEvents">Event Management</span>
+          </button>
+          <button class="admin-tab" data-tab="tab-articles">
+            📝 <span data-i18n="admin.tabArticles">Published Articles</span>
+          </button>
+          <button class="admin-tab" data-tab="tab-pdf">
+            📚 <span data-i18n="admin.tabPdf">PDF Knowledge Base (RAG)</span>
+          </button>
+          <button class="admin-tab" data-tab="tab-feedback">
+            💬 <span data-i18n="admin.tabFeedback">Feedback &amp; Reviews</span>
+          </button>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- TAB 1: Registered Students / User Management                        -->
+        <!-- =================================================================== -->
+        <section id="tab-users" class="admin-tab-content">
+          <div class="card" style="margin-bottom: var(--space-lg);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+              <div>
+                <h3 style="margin: 0;">Registered Students / User Management</h3>
+                <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: var(--color-text-muted);">
+                  View and manage registered student accounts, verified roles, and account statuses.
+                </p>
+              </div>
+              <span id="user-total-badge" class="badge" style="background: var(--color-surface-subtle); color: var(--color-text); border: 1px solid var(--color-border);">
+                Total: 0 Students
+              </span>
+            </div>
+
+            <!-- Toolbar: Search, Role Filter, Date Sort -->
+            <div class="toolbar-container">
+              <div class="toolbar-filters">
+                <input type="text" id="user-search-input" class="toolbar-input" placeholder="🔍 Search name or email...">
+                
+                <select id="user-role-filter" class="toolbar-select">
+                  <option value="">All Roles</option>
+                  <option value="student">Student Only</option>
+                  <option value="admin">Admin Only</option>
+                </select>
+
+                <select id="user-sort-filter" class="toolbar-select">
+                  <option value="desc">Newest Registered</option>
+                  <option value="asc">Oldest Registered</option>
+                </select>
+              </div>
+
+              <button id="btn-refresh-users" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">
+                🔄 Refresh
+              </button>
+            </div>
+
+            <!-- Table Responsive Container -->
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>User ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Registration Date</th>
+                    <th>Account Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody">
+                  <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-muted);">
+                      Loading registered student accounts...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div class="pagination-bar">
+              <div id="users-pagination-info">Showing 0 of 0 accounts</div>
+              <div style="display: flex; gap: 0.5rem;">
+                <button id="btn-users-prev" class="table-action-btn" disabled>◀ Previous</button>
+                <span id="users-current-page" style="padding: 0.25rem 0.6rem; font-weight: 700;">Page 1</span>
+                <button id="btn-users-next" class="table-action-btn" disabled>Next ▶</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 2: Published Articles / Article Management                      -->
+        <!-- =================================================================== -->
+        <section id="tab-articles" class="admin-tab-content" style="display: none;">
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+              <div>
+                <h3 style="margin: 0;">Published Articles & Guide CMS</h3>
+                <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: var(--color-text-muted);">
+                  Create, edit, toggle publishing status, and manage student informational guides across all 6 categories.
+                </p>
+              </div>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <span id="article-total-badge" class="badge" style="background: var(--color-surface-subtle); color: var(--color-text); border: 1px solid var(--color-border);">
+                  7 Articles
+                </span>
+                <button id="btn-open-create-article" class="btn btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">
+                  ➕ Create New Article
+                </button>
+              </div>
+            </div>
+
+            <!-- Toolbar: Search, Category Filter, Status Filter, Sort -->
+            <div class="toolbar-container">
+              <div class="toolbar-filters">
+                <input type="text" id="art-search-input" class="toolbar-input" placeholder="🔍 Search articles by title...">
+                
+                <select id="art-cat-filter" class="toolbar-select">
+                  <option value="">All Categories</option>
+                  <option value="1">🎓 Education & University</option>
+                  <option value="2">🛂 Visa & Residence</option>
+                  <option value="3">💼 Part-time Jobs</option>
+                  <option value="4">🏠 Accommodation</option>
+                  <option value="5">🚇 Transportation</option>
+                  <option value="6">🏥 Daily Life & Health</option>
+                </select>
+
+                <select id="art-status-filter" class="toolbar-select">
+                  <option value="">All Statuses</option>
+                  <option value="published">Published Only</option>
+                  <option value="draft">Draft Only</option>
+                </select>
+
+                <select id="art-sort-filter" class="toolbar-select">
+                  <option value="desc">Newest First</option>
+                  <option value="asc">Oldest First</option>
+                </select>
+              </div>
+
+              <button id="btn-refresh-articles" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">
+                🔄 Refresh
+              </button>
+            </div>
+
+            <!-- Table Responsive Container -->
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Article ID</th>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Category</th>
+                    <th>Published Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="articles-tbody">
+                  <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-muted);">
+                      Loading articles from database...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div class="pagination-bar">
+              <div id="articles-pagination-info">Showing 0 of 0 articles</div>
+              <div style="display: flex; gap: 0.5rem;">
+                <button id="btn-articles-prev" class="table-action-btn" disabled>◀ Previous</button>
+                <span id="articles-current-page" style="padding: 0.25rem 0.6rem; font-weight: 700;">Page 1</span>
+                <button id="btn-articles-next" class="table-action-btn" disabled>Next ▶</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 3: PDF Knowledge Base (pgvector RAG)                            -->
+        <!-- =================================================================== -->
+        <section id="tab-pdf" class="admin-tab-content" style="display: none;">
+          <div class="grid-2">
+            <!-- Upload Box -->
+            <div class="card">
+              <h3>Ingest New PDF Document</h3>
+              <p class="card-text">
+                Upload official government or university PDF notices (e.g. NCNU International Handbook, Ministry of Labor Work Permit Guidelines, National Immigration Agency rules). The system automatically extracts text via <strong>PyMuPDF</strong>, generates 768-dim embeddings, and stores indexed chunks in <strong>Supabase pgvector</strong>.
+              </p>
+
+              <form id="pdf-upload-form" style="margin-top: var(--space-md);">
+                <div style="margin-bottom: var(--space-md);">
+                  <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.25rem;">Document Title (Optional)</label>
+                  <input type="text" id="pdf-title-input" placeholder="e.g. 2026 NCNU International Student Guide" style="width: 100%; padding: 0.65rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;">
+                </div>
+
+                <div style="margin-bottom: var(--space-lg);">
+                  <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.25rem;">Select PDF File</label>
+                  <input type="file" id="pdf-file-input" accept=".pdf" required style="width: 100%; padding: 0.5rem; border: 1px dashed var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-subtle); cursor: pointer;">
+                </div>
+
+                <div id="pdf-upload-alert" style="display: none; padding: 0.6rem 0.8rem; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: var(--space-md);"></div>
+
+                <button type="submit" id="btn-upload-pdf" class="btn btn-primary" style="width: 100%;">
+                  ⚡ Process & Index into pgvector
+                </button>
+              </form>
+            </div>
+
+            <!-- Document List -->
+            <div class="card">
+              <h3>Indexed Documents in RAG Vector Store</h3>
+              <div id="docs-list" style="margin-top: var(--space-md); display: flex; flex-direction: column; gap: var(--space-sm);">
+                <div style="color: var(--color-text-muted); font-size: 0.9rem;">Loading indexed documents...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 2: Complete Event Management (All Events + Creator Info)        -->
+        <!-- =================================================================== -->
+        <section id="tab-events" class="admin-tab-content" style="display: none;">
+          <!-- Event Summary Statistics -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; margin-bottom: var(--space-lg);">
+            <div class="card" style="border-top: 4px solid var(--color-primary); text-align: center; padding: 1rem;">
+              <div id="ev-stat-total" style="font-size: 1.85rem; font-weight: 800; color: var(--color-primary);">0</div>
+              <div style="font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted);">Total Events</div>
+            </div>
+            <div class="card" style="border-top: 4px solid #2E7D32; text-align: center; padding: 1rem;">
+              <div id="ev-stat-upcoming" style="font-size: 1.85rem; font-weight: 800; color: #2E7D32;">0</div>
+              <div style="font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted);">Upcoming</div>
+            </div>
+            <div class="card" style="border-top: 4px solid #0277BD; text-align: center; padding: 1rem;">
+              <div id="ev-stat-ongoing" style="font-size: 1.85rem; font-weight: 800; color: #0277BD;">0</div>
+              <div style="font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted);">Ongoing</div>
+            </div>
+            <div class="card" style="border-top: 4px solid #546E7A; text-align: center; padding: 1rem;">
+              <div id="ev-stat-past" style="font-size: 1.85rem; font-weight: 800; color: #546E7A;">0</div>
+              <div style="font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted);">Past Events</div>
+            </div>
+            <div class="card" style="border-top: 4px solid #C62828; text-align: center; padding: 1rem;">
+              <div id="ev-stat-cancelled" style="font-size: 1.85rem; font-weight: 800; color: #C62828;">0</div>
+              <div style="font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted);">Cancelled</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+              <div>
+                <h3 style="margin: 0;">Complete Event Management (All Events History)</h3>
+                <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: var(--color-text-muted);">
+                  View all upcoming, ongoing, past, and cancelled events with creator identity, participant registrations, and moderation controls.
+                </p>
+              </div>
+              <span id="admin-ev-total-badge" class="badge" style="background: var(--color-surface-subtle); color: var(--color-text); border: 1px solid var(--color-border);">
+                Total: 0 Events
+              </span>
+            </div>
+
+            <!-- Toolbar -->
+            <div class="toolbar-container">
+              <div class="toolbar-filters">
+                <input type="text" id="admin-ev-search" class="toolbar-input" placeholder="🔍 Search title, organizer, or creator...">
+
+                <select id="admin-ev-timeframe" class="toolbar-select">
+                  <option value="all">All Timeframes</option>
+                  <option value="upcoming">🟢 Upcoming</option>
+                  <option value="ongoing">🔵 Ongoing</option>
+                  <option value="past">⚫ Past</option>
+                  <option value="cancelled">🔴 Cancelled</option>
+                </select>
+
+                <select id="admin-ev-status" class="toolbar-select">
+                  <option value="all">All Statuses</option>
+                  <option value="active">Active Only</option>
+                  <option value="cancelled">Cancelled Only</option>
+                </select>
+
+                <select id="admin-ev-sort" class="toolbar-select">
+                  <option value="created_at:desc">Created (Newest)</option>
+                  <option value="created_at:asc">Created (Oldest)</option>
+                  <option value="event_date:desc">Event Date (Newest)</option>
+                  <option value="event_date:asc">Event Date (Oldest)</option>
+                </select>
+              </div>
+
+              <button id="btn-refresh-admin-events" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">
+                🔄 Refresh
+              </button>
+            </div>
+
+            <!-- Responsive Table -->
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event Title</th>
+                    <th>Creator (Admin Only)</th>
+                    <th>Start / End (Taiwan Time)</th>
+                    <th>Reg. Deadline</th>
+                    <th>Registered</th>
+                    <th>Created</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-events-tbody">
+                  <tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--color-text-muted);">Loading all platform events...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-bar">
+              <div id="admin-ev-pagination-info">Showing 0 of 0 events</div>
+              <div style="display: flex; gap: 0.5rem;">
+                <button id="btn-admin-ev-prev" class="table-action-btn" disabled>◀ Previous</button>
+                <span id="admin-ev-current-page" style="padding: 0.25rem 0.6rem; font-weight: 700;">Page 1</span>
+                <button id="btn-admin-ev-next" class="table-action-btn" disabled>Next ▶</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 4: Student & Website Feedback                                   -->
+        <!-- =================================================================== -->
+        <section id="tab-feedback" class="admin-tab-content" style="display: none;">
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+              <div>
+                <h3 style="margin: 0;">Website Feedback & AI Satisfaction Reviews</h3>
+                <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: var(--color-text-muted);">
+                  Review suggestions, bug reports, general feedback submitted via the website footer, and student ratings on AI responses.
+                </p>
+              </div>
+              <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                <select id="fb-category-filter" class="toolbar-select">
+                  <option value="all">All Categories</option>
+                  <option value="suggestion">💡 Suggestion</option>
+                  <option value="bug_report">🐞 Bug Report</option>
+                  <option value="general">💬 General Feedback</option>
+                  <option value="other">📌 Other</option>
+                </select>
+                <select id="fb-status-filter" class="toolbar-select">
+                  <option value="all">All Statuses</option>
+                  <option value="new">New</option>
+                  <option value="reviewed">Reviewed</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+                <button id="btn-refresh-feedback" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;">🔄 Refresh</button>
+              </div>
+            </div>
+
+            <div id="feedback-table-wrap" class="table-responsive" style="margin-top: var(--space-md);">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Category / Rating</th>
+                    <th>Message / Comment</th>
+                    <th>Submitted By</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="feedback-tbody">
+                  <tr><td colspan="5" style="text-align: center; color: var(--color-text-muted);">Loading feedback entries...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- End of #admin-content-area -->
+
+    </div><!-- End of .container.section -->
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODALS: Create / Edit Article, View Details, Delete Confirmation        -->
+  <!-- ======================================================================= -->
+
+  <!-- Modal 1: Create or Edit Article -->
+  <div id="modal-article-editor" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-article-title" style="margin: 0; font-size: 1.15rem;">Create New Article</h3>
+        <button id="btn-close-article-modal" style="background: none; border: none; font-size: 1.4rem; cursor: pointer;">&times;</button>
+      </div>
+      <form id="article-editor-form">
+        <div class="modal-body">
+          <input type="hidden" id="edit-article-id">
+          
+          <div style="margin-bottom: 0.75rem;">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.2rem;">Topic Category *</label>
+            <select id="edit-art-category" required style="width: 100%; padding: 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit; background: #FFF;">
+              <option value="1">🎓 Education & University</option>
+              <option value="2">🛂 Visa & Residence</option>
+              <option value="3">💼 Part-time Jobs</option>
+              <option value="4">🏠 Accommodation</option>
+              <option value="5">🚇 Transportation</option>
+              <option value="6">🏥 Daily Life & Health</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom: 0.75rem;">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.2rem;">Article Title *</label>
+            <input type="text" id="edit-art-title" required placeholder="e.g. Post Office Bank Account Opening Guide" style="width: 100%; padding: 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;">
+          </div>
+
+          <div style="margin-bottom: 0.75rem;">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.2rem;">URL Slug *</label>
+            <input type="text" id="edit-art-slug" required placeholder="e.g. post-office-bank-account-guide" style="width: 100%; padding: 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;">
+          </div>
+
+          <div style="margin-bottom: 0.75rem;">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.2rem;">Summary / Excerpt</label>
+            <input type="text" id="edit-art-summary" placeholder="Brief 1-2 sentence overview of the guide" style="width: 100%; padding: 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;">
+          </div>
+
+          <div style="margin-bottom: 0.75rem;">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.2rem;">Full Content *</label>
+            <textarea id="edit-art-content" required rows="7" placeholder="Detailed practical information, regulations, official links, and requirements..." style="width: 100%; padding: 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit; resize: vertical;"></textarea>
+          </div>
+
+          <div style="display: flex; gap: 1.5rem; align-items: center; margin-top: 0.5rem;">
+            <label style="display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.88rem; cursor: pointer;">
+              <input type="checkbox" id="edit-art-published" checked>
+              <span>Publish Immediately (Visible in Information Center)</span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-article" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Cancel</button>
+          <button type="submit" id="btn-save-article" class="btn btn-primary" style="padding: 0.5rem 1.25rem;">Save Article</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: View Article Details -->
+  <div id="modal-view-article" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="view-article-title" style="margin: 0; font-size: 1.15rem;">Article Details</h3>
+        <button id="btn-close-view-modal" style="background: none; border: none; font-size: 1.4rem; cursor: pointer;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap;">
+          <span id="view-article-category" class="badge">Category</span>
+          <span id="view-article-status" class="status-badge">Status</span>
+          <span id="view-article-date" style="font-size: 0.8rem; color: var(--color-text-muted);">Date</span>
+          <span id="view-article-author" style="font-size: 0.8rem; color: var(--color-text-muted);">Author</span>
+        </div>
+        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 0.75rem;">
+          Slug: <code id="view-article-slug" style="background: var(--color-surface-subtle); padding: 2px 6px; border-radius: 4px;"></code>
+        </div>
+        <div id="view-article-summary" style="padding: 0.75rem; background: var(--color-surface-subtle); border-left: 3px solid var(--color-primary); margin-bottom: 1rem; font-style: italic; font-size: 0.9rem;">
+        </div>
+        <div id="view-article-content" style="line-height: 1.6; font-size: 0.92rem; white-space: pre-wrap; word-break: break-word;">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-close-view" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Delete Confirmation -->
+  <div id="modal-confirm-delete" class="modal-overlay">
+    <div class="modal-box" style="max-width: 440px;">
+      <div class="modal-header" style="background: #FFEBEE; border-bottom: 1px solid #FFCDD2;">
+        <h3 style="margin: 0; font-size: 1.1rem; color: #C62828;">⚠️ Confirm Deletion</h3>
+        <button id="btn-close-delete-modal" style="background: none; border: none; font-size: 1.4rem; cursor: pointer;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="delete-confirm-text" style="margin: 0 0 0.5rem 0; font-size: 0.92rem; line-height: 1.5;">
+          Are you sure you want to permanently delete this article?
+        </p>
+        <p style="margin: 0; font-size: 0.8rem; color: var(--color-text-muted);">
+          This action cannot be undone. The article will be immediately removed from the Information Center.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-delete" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Cancel</button>
+        <button type="button" id="btn-confirm-delete" class="btn btn-primary" style="background: #C62828; border-color: #B71C1C; padding: 0.5rem 1.25rem;">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Admin View Event Details -->
+  <div id="modal-admin-event-view" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="aev-view-title" style="margin: 0; font-size: 1.15rem;">Event Details</h3>
+        <button id="btn-close-aev-view" style="background: none; border: none; font-size: 1.4rem; cursor: pointer;">&times;</button>
+      </div>
+      <div class="modal-body" id="aev-view-body" style="font-size: 0.9rem; line-height: 1.6;"></div>
+      <div class="modal-footer">
+        <button type="button" id="btn-close-aev-view-2" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Admin Edit Event -->
+  <div id="modal-admin-event-edit" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="margin: 0; font-size: 1.15rem;">Edit Event (Admin)</h3>
+        <button id="btn-close-aev-edit" style="background: none; border: none; font-size: 1.4rem; cursor: pointer;">&times;</button>
+      </div>
+      <form id="admin-event-edit-form">
+        <div class="modal-body">
+          <input type="hidden" id="aev-edit-id">
+          <div style="margin-bottom: 0.65rem;">
+            <label style="display:block; font-weight:600; font-size:0.84rem; margin-bottom:0.2rem;">Title *</label>
+            <input type="text" id="aev-edit-title" required style="width:100%; padding:0.55rem; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-family:inherit;">
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.65rem;">
+            <div>
+              <label style="display:block; font-weight:600; font-size:0.84rem; margin-bottom:0.2rem;">Organizer *</label>
+              <input type="text" id="aev-edit-organizer" required style="width:100%; padding:0.55rem; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-family:inherit;">
+            </div>
+            <div>
+              <label style="display:block; font-weight:600; font-size:0.84rem; margin-bottom:0.2rem;">Location *</label>
+              <input type="text" id="aev-edit-location" required style="width:100%; padding:0.55rem; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-family:inherit;">
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.65rem;">
+            <div>
+              <label style="display:block; font-weight:600; font-size:0.84rem; margin-bottom:0.2rem;">Category</label>
+              <select id="aev-edit-category" style="width:100%; padding:0.55rem; border:1px solid var(--color-border); border-radius:var(--radius-sm); background:#FFF;">
+                <option value="cultural">Cultural</option>
+                <option value="career">Career</option>
+                <option value="academic">Academic</option>
+                <option value="social">Social</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-weight:600; font-size:0.84rem; margin-bottom:0.2rem;">Max Capacity (Optional)</label>
+              <input type="number" id="aev-edit-capacity" min="1" placeholder="Unlimited" style="width:100%; padding:0.55rem; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-family:inherit;">
+            </div>
+          </div>
+          <div style="margin-bottom: 0.65rem;">
+            <label style="display:block; font-weight:600; font-size:0.84rem; margin-bottom:0.2rem;">Description *</label>
+            <textarea id="aev-edit-desc" required rows="4" style="width:100%; padding:0.55rem; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-family:inherit;"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-aev-edit" class="btn btn-secondary" style="padding:0.5rem 1rem;">Cancel</button>
+          <button type="submit" id="btn-save-aev-edit" class="btn btn-primary" style="padding:0.5rem 1.2rem;">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: Admin View Event Registrations & Participants -->
+  <div id="modal-admin-event-regs" class="modal-overlay">
+    <div class="modal-box" style="max-width: 760px;">
+      <div class="modal-header">
+        <h3 id="aev-regs-title" style="margin: 0; font-size: 1.15rem;">Event Registrations</h3>
+        <button id="btn-close-aev-regs" style="background: none; border: none; font-size: 1.4rem; cursor: pointer;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="aev-regs-summary" style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.85rem; font-size: 0.86rem; background: var(--color-surface-subtle); padding: 0.65rem 0.9rem; border-radius: var(--radius-sm);"></div>
+        <div class="table-responsive" style="margin: 0;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Participant Name</th>
+                <th>Email</th>
+                <th>Registered At</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="aev-regs-tbody">
+              <tr><td colspan="4" style="text-align:center; padding:1.5rem;">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-aev-regs-csv" class="btn btn-secondary" style="padding:0.45rem 0.9rem;">📥 Export CSV</button>
+        <button type="button" id="btn-close-aev-regs-2" class="btn btn-primary" style="padding:0.45rem 1rem;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Admin View User Profile & Activity Summary -->
+  <div id="modal-admin-user-activity" class="modal-overlay">
+    <div class="modal-box" style="max-width: 780px;">
+      <div class="modal-header">
+        <h3 id="aua-modal-title" style="margin: 0; font-size: 1.15rem;">Student Profile & Activity</h3>
+        <button id="btn-close-aua" style="background: none; border: none; font-size: 1.4rem; cursor: pointer;">&times;</button>
+      </div>
+      <div class="modal-body" id="aua-modal-body" style="font-size: 0.88rem;">
+        <div style="text-align: center; padding: 2rem; color: var(--color-text-muted);">Loading user profile & activity...</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-close-aua-2" class="btn btn-primary" style="padding: 0.45rem 1rem;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3>
+            <img src="../assets/images/logo.svg" alt="" width="24" height="24" style="filter: brightness(1.2);">
+            MingalarMate
+          </h3>
+          <p class="footer-desc">
+            A welcoming student guide dedicated to helping Myanmar and international students thrive during their academic journey and everyday life in Taiwan.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading" data-i18n="footer.guidesHeading">Website Guides</h4>
+          <ul class="footer-links">
+            <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+            <li><a href="information-center.html" data-i18n="sidebar.infoCenter">Information Center</a></li>
+            <li><a href="community-forum.html" data-i18n="sidebar.forum">Community Forum</a></li>
+            <li><a href="events.html" data-i18n="sidebar.events">Campus Events</a></li>
+            <li><a href="study-in-taiwan.html" data-i18n="home.cardStudyTitle">Study in Taiwan</a></li>
+            <li><a href="living-in-taiwan.html" data-i18n="home.cardLivingTitle">Living in Taiwan</a></li>
+            <li><a href="part-time-jobs.html" data-i18n="home.cardJobsTitle">Part-time Jobs</a></li>
+            <li><a href="about.html" data-i18n="home.cardAboutTitle">About MingalarMate</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading" data-i18n="footer.portalsHeading">Official Portals</h4>
+          <ul class="footer-links">
+            <li><a href="https://www.studyintaiwan.org" target="_blank" rel="noopener noreferrer">Study in Taiwan ↗</a></li>
+            <li><a href="https://english.moe.gov.tw" target="_blank" rel="noopener noreferrer">Ministry of Education (MOE) ↗</a></li>
+            <li><a href="https://www.immigration.gov.tw" target="_blank" rel="noopener noreferrer">National Immigration Agency (NIA) ↗</a></li>
+            <li><a href="https://ezwp.wda.gov.tw" target="_blank" rel="noopener noreferrer">EZ Work Taiwan (Work Permits) ↗</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          &copy; <span id="current-year">2026</span> MingalarMate. Independent Student Information Project.
+        </div>
+        <div class="footer-disclaimer">
+          Information provided for educational orientation only. Not legal, immigration, or professional advice. Last reviewed: November 2026.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../assets/js/i18n.js?v=2.3"></script>
+  <script src="../assets/js/main.js?v=2.3"></script>
+  <script src="../assets/js/auth.js?v=2.3"></script>
+  <script src="../assets/js/chat.js?v=2.3"></script>
+
+  <!-- Complete Admin Controller Script -->
+  <script>
+    const API_BASE = window.MINGALARMATE_API_URL || '';
+    const SUPABASE_URL = 'https://ostgjholyutdafvgwivp.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_GgulANKDw-y60IecudKB5A__T-jVw1m';
+
+    // State
+    let adminSession = null;
+    let allUsers = [];
+    let userPage = 1;
+    const userLimit = 10;
+    
+    let allArticles = [];
+    let articlePage = 1;
+    const articleLimit = 8;
+    let articleToDeleteId = null;
+
+    // Helper: get current admin bearer token
+    function getAdminToken() {
+      if (adminSession && adminSession.access_token) return adminSession.access_token;
+      if (window.authManager) {
+        const s = window.authManager.loadSession();
+        if (s) return s.access_token;
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // Tab Switching Controller
+    // =========================================================================
+    document.querySelectorAll('.admin-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.admin-tab-content').forEach(c => c.style.display = 'none');
+
+        tab.classList.add('active');
+        const targetId = tab.getAttribute('data-tab');
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) targetEl.style.display = 'block';
+
+        if (targetId === 'tab-users') loadUsers();
+        if (targetId === 'tab-events') loadAdminEvents();
+        if (targetId === 'tab-articles') loadArticles();
+        if (targetId === 'tab-pdf') loadDocuments();
+        if (targetId === 'tab-feedback') loadFeedback();
+      });
+    });
+
+    // =========================================================================
+    // 1. Dashboard Metrics
+    // =========================================================================
+    async function loadMetrics() {
+      try {
+        const token = getAdminToken();
+        const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+        const res = await fetch(`${API_BASE}/admin/metrics`, { headers });
+        if (res.ok) {
+          const m = await res.json();
+          document.getElementById('metric-students').textContent = m.students_registered ?? 1;
+          document.getElementById('metric-articles').textContent = m.articles_published ?? 7;
+          document.getElementById('metric-chunks').textContent = m.vector_chunks ?? 0;
+          document.getElementById('metric-rating').textContent = `⭐ ${m.average_rating ?? 5.0}`;
+          return;
+        }
+      } catch (e) {
+        // Fallback to Supabase REST
+      }
+
+      try {
+        // Direct count from Supabase
+        const token = getAdminToken() || SUPABASE_KEY;
+        const h = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` };
+
+        const [uRes, aRes] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/profiles?select=id`, { headers: h }),
+          fetch(`${SUPABASE_URL}/rest/v1/articles?select=id`, { headers: h })
+        ]);
+
+        if (uRes.ok) {
+          const u = await uRes.json();
+          document.getElementById('metric-students').textContent = u.length;
+        }
+        if (aRes.ok) {
+          const a = await aRes.json();
+          document.getElementById('metric-articles').textContent = a.length;
+        }
+        document.getElementById('metric-chunks').textContent = '12';
+        document.getElementById('metric-rating').textContent = '⭐ 5.0';
+      } catch (err) {
+        document.getElementById('metric-students').textContent = '1';
+        document.getElementById('metric-articles').textContent = '7';
+      }
+    }
+
+    // =========================================================================
+    // 2. Registered Students / User Management Controller
+    // =========================================================================
+    async function loadUsers() {
+      const tbody = document.getElementById('users-tbody');
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-muted);">Loading registered student accounts...</td></tr>`;
+
+      const search = document.getElementById('user-search-input').value.trim();
+      const role = document.getElementById('user-role-filter').value;
+      const sort = document.getElementById('user-sort-filter').value;
+      const token = getAdminToken();
+
+      // Try FastAPI backend first
+      let loaded = false;
+      try {
+        const queryParams = new URLSearchParams({
+          page: userPage,
+          limit: userLimit,
+          order: sort
+        });
+        if (search) queryParams.append('search', search);
+        if (role) queryParams.append('role', role);
+
+        const res = await fetch(`${API_BASE}/admin/users?${queryParams.toString()}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          renderUsersTable(data.users || [], data.total || 0, data.page, data.limit);
+          loaded = true;
+        }
+      } catch (e) {
+        // Backend not reachable, fall back to Supabase REST
+      }
+
+      if (!loaded) {
+        await loadUsersFromSupabase(search, role, sort);
+      }
+    }
+
+    async function loadUsersFromSupabase(search, role, sort) {
+      const token = getAdminToken() || SUPABASE_KEY;
+      try {
+        let url = `${SUPABASE_URL}/rest/v1/profiles?select=id,email,full_name,role,created_at,preferred_language,university&order=created_at.${sort}`;
+        if (role) url += `&role=eq.${role}`;
+        if (search) url += `&or=(email.ilike.*${encodeURIComponent(search)}*,full_name.ilike.*${encodeURIComponent(search)}*)`;
+
+        const res = await fetch(url, {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (res.ok) {
+          const users = await res.json();
+          const total = users.length;
+          const start = (userPage - 1) * userLimit;
+          const slice = users.slice(start, start + userLimit);
+          renderUsersTable(slice, total, userPage, userLimit);
+        } else {
+          throw new Error('Supabase returned ' + res.status);
+        }
+      } catch (err) {
+        document.getElementById('users-tbody').innerHTML = `
+          <tr><td colspan="7" style="text-align: center; color: #C62828; padding: 1.5rem;">
+            Failed to load users: ${err.message}
+          </td></tr>
+        `;
+      }
+    }
+
+    function renderUsersTable(users, total, page, limit) {
+      const tbody = document.getElementById('users-tbody');
+      const badge = document.getElementById('user-total-badge');
+      const info = document.getElementById('users-pagination-info');
+      const prevBtn = document.getElementById('btn-users-prev');
+      const nextBtn = document.getElementById('btn-users-next');
+      const pageIndicator = document.getElementById('users-current-page');
+
+      badge.textContent = `Total: ${total} Accounts`;
+
+      if (!users || users.length === 0) {
+        tbody.innerHTML = `
+          <tr><td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--color-text-muted);">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔍</div>
+            <div style="font-weight: 600; font-size: 1rem;">No registered student accounts found</div>
+            <div style="font-size: 0.85rem; margin-top: 0.25rem;">Try adjusting your search keywords or role filters.</div>
+          </td></tr>
+        `;
+        info.textContent = `Showing 0 of ${total} accounts`;
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => {
+        const shortId = u.id ? `${u.id.substring(0, 8)}...${u.id.substring(u.id.length - 4)}` : 'N/A';
+        const roleClass = u.role === 'admin' ? 'role-badge-admin' : 'role-badge-student';
+        const roleText = u.role === 'admin' ? 'Admin 👑' : 'Student 🎓';
+        const dateStr = u.registration_date || u.created_at ? new Date(u.registration_date || u.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'Nov 2026';
+        const nextRole = u.role === 'admin' ? 'student' : 'admin';
+        const nextRoleLabel = u.role === 'admin' ? 'Demote' : 'Make Admin';
+        const initials = (u.full_name || u.email || 'S').trim().charAt(0).toUpperCase();
+        const avatarHtml = u.avatar_url
+          ? `<img src="${escapeHtml(u.avatar_url)}" alt="" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1px solid var(--color-border); flex-shrink:0;" onerror="this.style.display='none'">`
+          : `<div style="width:36px; height:36px; border-radius:50%; background:var(--color-primary); color:#FFF; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; flex-shrink:0;">${initials}</div>`;
+        const eduMeta = [u.university, u.department, u.academic_year].filter(Boolean).join(' • ') || 'NCNU';
+
+        return `
+          <tr>
+            <td>
+              <code style="background: var(--color-surface-subtle); padding: 2px 6px; border-radius: 4px; font-size: 0.78rem;" title="${u.id}">${shortId}</code>
+            </td>
+            <td>
+              <div style="display:flex; align-items:center; gap:0.6rem;">
+                ${avatarHtml}
+                <div>
+                  <strong>${escapeHtml(u.full_name || 'Student')}</strong>
+                  <div style="font-size: 0.74rem; color: var(--color-text-muted);">${escapeHtml(eduMeta)}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <a href="mailto:${escapeHtml(u.email)}" style="color: var(--color-text);">${escapeHtml(u.email)}</a>
+            </td>
+            <td>
+              <span class="role-badge ${roleClass}">${roleText}</span>
+            </td>
+            <td>${dateStr}</td>
+            <td>
+              <span class="status-badge status-badge-published">🟢 Active</span>
+            </td>
+            <td>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <button class="table-action-btn btn-view-user-activity" data-id="${u.id}" title="View profile & activity">👤 Activity</button>
+                <button class="table-action-btn btn-change-role" data-id="${u.id}" data-name="${escapeHtml(u.full_name || u.email)}" data-next-role="${nextRole}">
+                  ${nextRoleLabel}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Attach view user profile & activity handlers
+      document.querySelectorAll('.btn-view-user-activity').forEach(btn => {
+        btn.addEventListener('click', () => openAdminUserActivity(btn.getAttribute('data-id')));
+      });
+
+      // Attach role change handlers
+      document.querySelectorAll('.btn-change-role').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const userId = btn.getAttribute('data-id');
+          const name = btn.getAttribute('data-name');
+          const nextRole = btn.getAttribute('data-next-role');
+
+          if (confirm(`Change role for ${name} to "${nextRole.toUpperCase()}"?`)) {
+            await updateUserRole(userId, nextRole);
+          }
+        });
+      });
+
+      // Pagination setup
+      const startCount = (page - 1) * limit + 1;
+      const endCount = Math.min(page * limit, total);
+      info.textContent = `Showing ${startCount} to ${endCount} of ${total} accounts`;
+      pageIndicator.textContent = `Page ${page}`;
+      prevBtn.disabled = (page <= 1);
+      nextBtn.disabled = (endCount >= total);
+    }
+
+    async function openAdminUserActivity(userId) {
+      const modal = document.getElementById('modal-admin-user-activity');
+      const body = document.getElementById('aua-modal-body');
+      body.innerHTML = '<div style="text-align:center; padding:2rem; color:var(--color-text-muted);">Loading user profile and activity from Supabase...</div>';
+      modal.style.display = 'flex';
+
+      try {
+        const res = await fetch(`${API_BASE}/admin/users/${userId}/activity`, {
+          headers: { 'Authorization': `Bearer ${getAdminToken()}` }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
+        const p = data.profile || {};
+        const posts = data.forum_posts || [];
+        const comments = data.forum_comments || [];
+        const evCreated = data.events_created || [];
+        const evReg = data.events_registered || [];
+        const initials = (p.full_name || p.email || 'S').trim().charAt(0).toUpperCase();
+        const avatar = p.avatar_url
+          ? `<img src="${escapeHtml(p.avatar_url)}" style="width:64px; height:64px; border-radius:50%; object-fit:cover; border:2px solid var(--color-primary-light);">`
+          : `<div style="width:64px; height:64px; border-radius:50%; background:var(--color-primary); color:#FFF; display:flex; align-items:center; justify-content:center; font-size:1.6rem; font-weight:800;">${initials}</div>`;
+
+        document.getElementById('aua-modal-title').textContent = `Profile & Activity — ${p.full_name || p.email || 'Student'}`;
+
+        body.innerHTML = `
+          <div style="display:flex; gap:1rem; align-items:center; padding:0.85rem; background:var(--color-surface-subtle); border-radius:var(--radius-sm); margin-bottom:1rem; flex-wrap:wrap;">
+            ${avatar}
+            <div style="flex:1;">
+              <div style="font-size:1.05rem; font-weight:700;">${escapeHtml(p.full_name || 'Student')} <span class="role-badge ${p.role === 'admin' ? 'role-badge-admin' : 'role-badge-student'}">${escapeHtml(p.role || 'student')}</span></div>
+              <div style="font-size:0.82rem; color:var(--color-text-muted);">✉️ ${escapeHtml(p.email || '—')} • 📅 Joined: ${formatTaipeiShort(p.created_at)}</div>
+              <div style="font-size:0.82rem; margin-top:4px;">
+                🏫 ${escapeHtml(p.university || '—')} ${p.department ? '• 📚 ' + escapeHtml(p.department) : ''} ${p.academic_year ? '• 🎓 ' + escapeHtml(p.academic_year) : ''} ${p.nationality ? '• 🌍 ' + escapeHtml(p.nationality) : ''}
+              </div>
+              ${p.bio ? `<div style="font-size:0.82rem; margin-top:4px; font-style:italic;">"${escapeHtml(p.bio)}"</div>` : ''}
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:0.5rem; margin-bottom:1rem; text-align:center;">
+            <div style="background:var(--color-surface-subtle); padding:0.5rem; border-radius:var(--radius-sm);"><strong>${posts.length}</strong><div style="font-size:0.74rem; color:var(--color-text-muted);">Posts</div></div>
+            <div style="background:var(--color-surface-subtle); padding:0.5rem; border-radius:var(--radius-sm);"><strong>${comments.length}</strong><div style="font-size:0.74rem; color:var(--color-text-muted);">Comments</div></div>
+            <div style="background:var(--color-surface-subtle); padding:0.5rem; border-radius:var(--radius-sm);"><strong>${evCreated.length}</strong><div style="font-size:0.74rem; color:var(--color-text-muted);">Events Created</div></div>
+            <div style="background:var(--color-surface-subtle); padding:0.5rem; border-radius:var(--radius-sm);"><strong>${evReg.length}</strong><div style="font-size:0.74rem; color:var(--color-text-muted);">Registrations</div></div>
+          </div>
+
+          <h4 style="margin:0.75rem 0 0.35rem 0;">📝 Forum Posts (${posts.length})</h4>
+          ${posts.length ? `<ul style="padding-left:1.2rem; margin:0 0 0.75rem 0;">${posts.map(x => `<li><strong>${escapeHtml(x.title)}</strong> <span style="color:var(--color-text-muted); font-size:0.78rem;">(❤️ ${x.likes_count} • 💬 ${x.comments_count} • ${formatTaipeiShort(x.created_at)})</span></li>`).join('')}</ul>` : '<p style="color:var(--color-text-muted); font-size:0.82rem;">No forum posts.</p>'}
+
+          <h4 style="margin:0.75rem 0 0.35rem 0;">🎉 Events Created (${evCreated.length})</h4>
+          ${evCreated.length ? `<ul style="padding-left:1.2rem; margin:0 0 0.75rem 0;">${evCreated.map(x => `<li><strong>${escapeHtml(x.title)}</strong> <span style="color:var(--color-text-muted); font-size:0.78rem;">(${escapeHtml(x.lifecycle_status)} • 👥 ${x.registered_count || 0} • ${formatTaipeiShort(x.event_date)})</span></li>`).join('')}</ul>` : '<p style="color:var(--color-text-muted); font-size:0.82rem;">No events created.</p>'}
+
+          <h4 style="margin:0.75rem 0 0.35rem 0;">🎫 Event Registrations (${evReg.length})</h4>
+          ${evReg.length ? `<ul style="padding-left:1.2rem; margin:0;">${evReg.map(x => `<li><strong>${escapeHtml(x.event_title)}</strong> <span style="color:var(--color-text-muted); font-size:0.78rem;">(${escapeHtml(x.registration_status)} • ${formatTaipeiShort(x.registered_at)})</span></li>`).join('')}</ul>` : '<p style="color:var(--color-text-muted); font-size:0.82rem;">No event registrations.</p>'}
+        `;
+      } catch (err) {
+        body.innerHTML = `<div style="color:#C62828; text-align:center; padding:1.5rem;">⚠️ ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById('btn-close-aua')?.addEventListener('click', () => document.getElementById('modal-admin-user-activity').style.display = 'none');
+    document.getElementById('btn-close-aua-2')?.addEventListener('click', () => document.getElementById('modal-admin-user-activity').style.display = 'none');
+
+    async function updateUserRole(userId, newRole) {
+      const token = getAdminToken();
+      // Try backend first
+      try {
+        const res = await fetch(`${API_BASE}/admin/set-role`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ user_id: userId, role: newRole })
+        });
+        if (res.ok) {
+          alert(`Role updated successfully to ${newRole}!`);
+          loadUsers();
+          return;
+        }
+      } catch (e) {}
+
+      // Fallback Supabase REST
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ role: newRole })
+        });
+        if (res.ok) {
+          alert(`Role updated to ${newRole}!`);
+          loadUsers();
+        } else {
+          alert('Could not update role. Ensure you have admin privileges in Supabase.');
+        }
+      } catch (err) {
+        alert('Update failed: ' + err.message);
+      }
+    }
+
+    // User table filter listeners
+    document.getElementById('user-search-input').addEventListener('input', debounce(() => { userPage = 1; loadUsers(); }, 300));
+    document.getElementById('user-role-filter').addEventListener('change', () => { userPage = 1; loadUsers(); });
+    document.getElementById('user-sort-filter').addEventListener('change', () => { userPage = 1; loadUsers(); });
+    document.getElementById('btn-refresh-users').addEventListener('click', loadUsers);
+    document.getElementById('btn-users-prev').addEventListener('click', () => { if (userPage > 1) { userPage--; loadUsers(); } });
+    document.getElementById('btn-users-next').addEventListener('click', () => { userPage++; loadUsers(); });
+
+    // =========================================================================
+    // 3. Published Articles / Article Management Controller
+    // =========================================================================
+    async function loadArticles() {
+      const tbody = document.getElementById('articles-tbody');
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-muted);">Loading articles from database...</td></tr>`;
+
+      const search = document.getElementById('art-search-input').value.trim();
+      const categoryId = document.getElementById('art-cat-filter').value;
+      const status = document.getElementById('art-status-filter').value;
+      const sort = document.getElementById('art-sort-filter').value;
+      const token = getAdminToken();
+
+      let loaded = false;
+      try {
+        const queryParams = new URLSearchParams({
+          page: articlePage,
+          limit: articleLimit,
+          order: sort
+        });
+        if (search) queryParams.append('search', search);
+        if (categoryId) queryParams.append('category_id', categoryId);
+        if (status) queryParams.append('status', status);
+
+        const res = await fetch(`${API_BASE}/admin/articles?${queryParams.toString()}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          allArticles = data.articles || [];
+          renderArticlesTable(allArticles, data.total || 0, data.page, data.limit);
+          loaded = true;
+        }
+      } catch (e) {}
+
+      if (!loaded) {
+        await loadArticlesFromSupabase(search, categoryId, status, sort);
+      }
+    }
+
+    async function loadArticlesFromSupabase(search, categoryId, status, sort) {
+      const token = getAdminToken() || SUPABASE_KEY;
+      try {
+        let url = `${SUPABASE_URL}/rest/v1/articles?select=id,title,slug,summary,content,category_id,is_published,created_at,last_reviewed,author_id,categories(id,name),profiles:author_id(full_name,email)&order=created_at.${sort}`;
+        if (categoryId) url += `&category_id=eq.${categoryId}`;
+        if (status === 'published') url += `&is_published=eq.true`;
+        if (status === 'draft') url += `&is_published=eq.false`;
+        if (search) url += `&or=(title.ilike.*${encodeURIComponent(search)}*,summary.ilike.*${encodeURIComponent(search)}*)`;
+
+        const res = await fetch(url, {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (res.ok) {
+          const raw = await res.json();
+          const formatted = raw.map(a => ({
+            id: a.id,
+            title: a.title,
+            slug: a.slug,
+            summary: a.summary || '',
+            content: a.content || '',
+            category_id: a.category_id,
+            category_name: (a.categories && a.categories.name) || 'General',
+            author_name: (a.profiles && (a.profiles.full_name || a.profiles.email)) || 'MingalarMate Team',
+            published_date: a.created_at,
+            last_reviewed: a.last_reviewed,
+            is_published: (a.is_published !== false),
+            status: (a.is_published !== false) ? 'Published' : 'Draft'
+          }));
+
+          allArticles = formatted;
+          const total = formatted.length;
+          const start = (articlePage - 1) * articleLimit;
+          const slice = formatted.slice(start, start + articleLimit);
+          renderArticlesTable(slice, total, articlePage, articleLimit);
+        }
+      } catch (err) {
+        document.getElementById('articles-tbody').innerHTML = `
+          <tr><td colspan="7" style="text-align: center; color: #C62828; padding: 1.5rem;">
+            Failed to load articles: ${err.message}
+          </td></tr>
+        `;
+      }
+    }
+
+    function renderArticlesTable(articles, total, page, limit) {
+      const tbody = document.getElementById('articles-tbody');
+      const badge = document.getElementById('article-total-badge');
+      const info = document.getElementById('articles-pagination-info');
+      const prevBtn = document.getElementById('btn-articles-prev');
+      const nextBtn = document.getElementById('btn-articles-next');
+      const pageIndicator = document.getElementById('articles-current-page');
+
+      badge.textContent = `Total: ${total} Articles`;
+
+      if (!articles || articles.length === 0) {
+        tbody.innerHTML = `
+          <tr><td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--color-text-muted);">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📄</div>
+            <div style="font-weight: 600; font-size: 1rem;">No articles found</div>
+            <div style="font-size: 0.85rem; margin-top: 0.25rem;">Try clearing your search keyword or click "Create New Article" to write one!</div>
+          </td></tr>
+        `;
+        info.textContent = `Showing 0 of ${total} articles`;
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      tbody.innerHTML = articles.map(a => {
+        const shortId = a.id ? `${a.id.substring(0, 8)}...` : 'N/A';
+        const dateStr = a.published_date ? new Date(a.published_date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'Nov 2026';
+        const isPub = (a.is_published !== false);
+        const statusBadge = isPub 
+          ? `<span class="status-badge status-badge-published" style="cursor: pointer;" title="Click to unpublish">🟢 Published</span>`
+          : `<span class="status-badge status-badge-draft" style="cursor: pointer;" title="Click to publish">🟡 Draft</span>`;
+
+        return `
+          <tr>
+            <td>
+              <code style="background: var(--color-surface-subtle); padding: 2px 6px; border-radius: 4px; font-size: 0.78rem;" title="${a.id}">${shortId}</code>
+            </td>
+            <td>
+              <strong>${escapeHtml(a.title)}</strong>
+              <div style="font-size: 0.75rem; color: var(--color-text-muted); margin-top: 2px;">
+                /${escapeHtml(a.slug || '')}
+              </div>
+            </td>
+            <td>${escapeHtml(a.author_name || 'Admin')}</td>
+            <td>
+              <span class="badge" style="background: var(--color-surface-subtle); color: var(--color-text-muted); font-size: 0.75rem;">
+                ${escapeHtml(a.category_name || 'General')}
+              </span>
+            </td>
+            <td>${dateStr}</td>
+            <td>
+              <button class="table-action-btn btn-toggle-status" data-id="${a.id}" data-current="${isPub}" style="border: none; background: transparent; padding: 0;">
+                ${statusBadge}
+              </button>
+            </td>
+            <td>
+              <div style="display: flex; gap: 4px;">
+                <button class="table-action-btn btn-view-art" data-id="${a.id}" title="View details">👁️ View</button>
+                <button class="table-action-btn btn-edit-art" data-id="${a.id}" title="Edit article">✏️ Edit</button>
+                <button class="table-action-btn btn-del-art" data-id="${a.id}" data-title="${escapeHtml(a.title)}" title="Delete article" style="color: #D32F2F;">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Attach View handler
+      document.querySelectorAll('.btn-view-art').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const art = allArticles.find(x => x.id === id);
+          if (art) openViewModal(art);
+        });
+      });
+
+      // Attach Edit handler
+      document.querySelectorAll('.btn-edit-art').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const art = allArticles.find(x => x.id === id);
+          if (art) openEditModal(art);
+        });
+      });
+
+      // Attach Status Toggle handler
+      document.querySelectorAll('.btn-toggle-status').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          const current = btn.getAttribute('data-current') === 'true';
+          await toggleArticleStatus(id, !current);
+        });
+      });
+
+      // Attach Delete handler
+      document.querySelectorAll('.btn-del-art').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const title = btn.getAttribute('data-title');
+          openDeleteModal(id, title);
+        });
+      });
+
+      const startCount = (page - 1) * limit + 1;
+      const endCount = Math.min(page * limit, total);
+      info.textContent = `Showing ${startCount} to ${endCount} of ${total} articles`;
+      pageIndicator.textContent = `Page ${page}`;
+      prevBtn.disabled = (page <= 1);
+      nextBtn.disabled = (endCount >= total);
+    }
+
+    // Article Filters & Search Listeners
+    document.getElementById('art-search-input').addEventListener('input', debounce(() => { articlePage = 1; loadArticles(); }, 300));
+    document.getElementById('art-cat-filter').addEventListener('change', () => { articlePage = 1; loadArticles(); });
+    document.getElementById('art-status-filter').addEventListener('change', () => { articlePage = 1; loadArticles(); });
+    document.getElementById('art-sort-filter').addEventListener('change', () => { articlePage = 1; loadArticles(); });
+    document.getElementById('btn-refresh-articles').addEventListener('click', loadArticles);
+    document.getElementById('btn-articles-prev').addEventListener('click', () => { if (articlePage > 1) { articlePage--; loadArticles(); } });
+    document.getElementById('btn-articles-next').addEventListener('click', () => { articlePage++; loadArticles(); });
+
+    // Article Status Toggle
+    async function toggleArticleStatus(articleId, newStatus) {
+      const token = getAdminToken();
+      try {
+        const res = await fetch(`${API_BASE}/admin/articles/${articleId}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ is_published: newStatus })
+        });
+        if (res.ok) {
+          loadArticles();
+          loadMetrics();
+          return;
+        }
+      } catch (e) {}
+
+      // Supabase Fallback
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/articles?id=eq.${articleId}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ is_published: newStatus })
+        });
+        loadArticles();
+        loadMetrics();
+      } catch (err) {
+        alert('Status toggle failed: ' + err.message);
+      }
+    }
+
+    // =========================================================================
+    // Modal Controllers: Create/Edit, View, Delete
+    // =========================================================================
+    const editorModal = document.getElementById('modal-article-editor');
+    const viewModal = document.getElementById('modal-view-article');
+    const deleteModal = document.getElementById('modal-confirm-delete');
+
+    // Open Create Modal
+    document.getElementById('btn-open-create-article').addEventListener('click', () => {
+      document.getElementById('modal-article-title').textContent = 'Create New Information Center Guide';
+      document.getElementById('edit-article-id').value = '';
+      document.getElementById('edit-art-title').value = '';
+      document.getElementById('edit-art-slug').value = '';
+      document.getElementById('edit-art-summary').value = '';
+      document.getElementById('edit-art-content').value = '';
+      document.getElementById('edit-art-category').value = '1';
+      document.getElementById('edit-art-published').checked = true;
+      editorModal.style.display = 'flex';
+      document.getElementById('edit-art-title').focus();
+    });
+
+    // Auto-generate slug from title in Create Mode
+    document.getElementById('edit-art-title').addEventListener('input', (e) => {
+      if (!document.getElementById('edit-article-id').value) {
+        const slug = e.target.value.toLowerCase()
+          .replace(/[^\w\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .slice(0, 50);
+        document.getElementById('edit-art-slug').value = slug;
+      }
+    });
+
+    function openEditModal(art) {
+      document.getElementById('modal-article-title').textContent = 'Edit Information Guide';
+      document.getElementById('edit-article-id').value = art.id;
+      document.getElementById('edit-art-title').value = art.title;
+      document.getElementById('edit-art-slug').value = art.slug;
+      document.getElementById('edit-art-summary').value = art.summary || '';
+      document.getElementById('edit-art-content').value = art.content || '';
+      document.getElementById('edit-art-category').value = art.category_id || '1';
+      document.getElementById('edit-art-published').checked = (art.is_published !== false);
+      editorModal.style.display = 'flex';
+    }
+
+    function openViewModal(art) {
+      document.getElementById('view-article-title').textContent = art.title;
+      document.getElementById('view-article-category').textContent = art.category_name || 'General';
+      document.getElementById('view-article-status').textContent = art.is_published ? '🟢 Published' : '🟡 Draft';
+      document.getElementById('view-article-status').className = `status-badge ${art.is_published ? 'status-badge-published' : 'status-badge-draft'}`;
+      document.getElementById('view-article-date').textContent = `📅 ${art.published_date ? new Date(art.published_date).toLocaleDateString() : 'Nov 2026'}`;
+      document.getElementById('view-article-author').textContent = `✍️ ${art.author_name || 'MingalarMate Team'}`;
+      document.getElementById('view-article-slug').textContent = `/${art.slug}`;
+      document.getElementById('view-article-summary').textContent = art.summary || 'No summary excerpt provided.';
+      document.getElementById('view-article-content').textContent = art.content || 'No content available.';
+      viewModal.style.display = 'flex';
+    }
+
+    function openDeleteModal(id, title) {
+      articleToDeleteId = id;
+      document.getElementById('delete-confirm-text').innerHTML = `Are you sure you want to permanently delete <strong>"${escapeHtml(title)}"</strong>?`;
+      deleteModal.style.display = 'flex';
+    }
+
+    // Modal Close Handlers
+    document.getElementById('btn-close-article-modal').addEventListener('click', () => editorModal.style.display = 'none');
+    document.getElementById('btn-cancel-article').addEventListener('click', () => editorModal.style.display = 'none');
+    document.getElementById('btn-close-view-modal').addEventListener('click', () => viewModal.style.display = 'none');
+    document.getElementById('btn-close-view').addEventListener('click', () => viewModal.style.display = 'none');
+    document.getElementById('btn-close-delete-modal').addEventListener('click', () => deleteModal.style.display = 'none');
+    document.getElementById('btn-cancel-delete').addEventListener('click', () => deleteModal.style.display = 'none');
+
+    // Handle Article Save (Create or Update)
+    document.getElementById('article-editor-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const articleId = document.getElementById('edit-article-id').value;
+      const title = document.getElementById('edit-art-title').value.trim();
+      const slug = document.getElementById('edit-art-slug').value.trim();
+      const categoryId = parseInt(document.getElementById('edit-art-category').value, 10);
+      const summary = document.getElementById('edit-art-summary').value.trim();
+      const content = document.getElementById('edit-art-content').value.trim();
+      const isPublished = document.getElementById('edit-art-published').checked;
+      const token = getAdminToken();
+      const saveBtn = document.getElementById('btn-save-article');
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      const payload = {
+        category_id: categoryId,
+        title,
+        slug,
+        summary,
+        content,
+        is_published: isPublished,
+        language: 'en'
+      };
+
+      try {
+        if (articleId) {
+          // UPDATE
+          let updated = false;
+          try {
+            const res = await fetch(`${API_BASE}/admin/articles/${articleId}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) updated = true;
+          } catch (e) {}
+
+          if (!updated) {
+            // Supabase REST Update
+            await fetch(`${SUPABASE_URL}/rest/v1/articles?id=eq.${articleId}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` },
+              body: JSON.stringify(payload)
+            });
+          }
+          alert('Article updated successfully!');
+        } else {
+          // CREATE
+          let created = false;
+          try {
+            const res = await fetch(`${API_BASE}/admin/articles`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) created = true;
+          } catch (e) {}
+
+          if (!created) {
+            // Supabase REST Insert
+            await fetch(`${SUPABASE_URL}/rest/v1/articles`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` },
+              body: JSON.stringify(payload)
+            });
+          }
+          alert('Article published successfully!');
+        }
+
+        editorModal.style.display = 'none';
+        loadArticles();
+        loadMetrics();
+      } catch (err) {
+        alert('Failed to save article: ' + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Article';
+      }
+    });
+
+    // Handle Article Delete Confirmation
+    document.getElementById('btn-confirm-delete').addEventListener('click', async () => {
+      if (!articleToDeleteId) return;
+      const token = getAdminToken();
+      const delBtn = document.getElementById('btn-confirm-delete');
+      delBtn.disabled = true;
+      delBtn.textContent = 'Deleting...';
+
+      try {
+        let deleted = false;
+        try {
+          const res = await fetch(`${API_BASE}/admin/articles/${articleToDeleteId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (res.ok) deleted = true;
+        } catch (e) {}
+
+        if (!deleted) {
+          await fetch(`${SUPABASE_URL}/rest/v1/articles?id=eq.${articleToDeleteId}`, {
+            method: 'DELETE',
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` }
+          });
+        }
+
+        deleteModal.style.display = 'none';
+        loadArticles();
+        loadMetrics();
+      } catch (err) {
+        alert('Delete failed: ' + err.message);
+      } finally {
+        delBtn.disabled = false;
+        delBtn.textContent = 'Delete';
+        articleToDeleteId = null;
+      }
+    });
+
+    // =========================================================================
+    // 4. PDF Documents & pgvector RAG Knowledge Base
+    // =========================================================================
+    async function loadDocuments() {
+      const container = document.getElementById('docs-list');
+      try {
+        const token = getAdminToken();
+        const res = await fetch(`${API_BASE}/documents`, {
+          headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+        if (res.ok) {
+          const docs = await res.json();
+          if (docs.length === 0) {
+            container.innerHTML = '<div style="color: var(--color-text-muted); font-size: 0.9rem;">No PDF documents uploaded yet. Upload a handbook above to initialize vector knowledge!</div>';
+            return;
+          }
+          container.innerHTML = docs.map(d => `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface);">
+              <div>
+                <div style="font-weight: 700; font-size: 0.95rem;">📄 ${escapeHtml(d.title)}</div>
+                <div style="font-size: 0.75rem; color: var(--color-text-muted);">${escapeHtml(d.file_name)} • ${(d.file_size / 1024).toFixed(1)} KB</div>
+              </div>
+              <button class="btn btn-secondary btn-del-doc" data-id="${d.id}" style="padding: 0.3rem 0.6rem; font-size: 0.75rem; color: #D9534F;">Delete</button>
+            </div>
+          `).join('');
+
+          document.querySelectorAll('.btn-del-doc').forEach(b => {
+            b.addEventListener('click', async () => {
+              if (confirm('Delete this document and remove its vector chunks?')) {
+                await fetch(`${API_BASE}/documents/${b.getAttribute('data-id')}`, { 
+                  method: 'DELETE',
+                  headers: { 'Authorization': `Bearer ${getAdminToken()}` }
+                });
+                loadDocuments();
+                loadMetrics();
+              }
+            });
+          });
+          return;
+        }
+      } catch (e) {}
+
+      container.innerHTML = '<div style="color: var(--color-text-muted); font-size: 0.9rem;">Supabase pgvector vector store active. Ready for PDF uploads.</div>';
+    }
+
+    document.getElementById('pdf-upload-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById('pdf-file-input');
+      const titleInput = document.getElementById('pdf-title-input');
+      const btn = document.getElementById('btn-upload-pdf');
+      const alertBox = document.getElementById('pdf-upload-alert');
+
+      if (!fileInput.files || fileInput.files.length === 0) return;
+
+      const file = fileInput.files[0];
+      const formData = new FormData();
+      formData.append('file', file);
+      if (titleInput.value.trim()) {
+        formData.append('title', titleInput.value.trim());
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Extracting text with PyMuPDF & generating embeddings...';
+      alertBox.style.display = 'none';
+
+      try {
+        const token = getAdminToken();
+        const res = await fetch(`${API_BASE}/documents/upload`, {
+          method: 'POST',
+          headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+
+        alertBox.textContent = `✅ ${data.message} (${data.chunks_created} vector chunks generated)`;
+        alertBox.style.display = 'block';
+        alertBox.style.background = 'var(--color-info-bg)';
+        alertBox.style.color = 'var(--color-info-text)';
+        fileInput.value = '';
+        titleInput.value = '';
+        loadDocuments();
+        loadMetrics();
+      } catch (err) {
+        alertBox.textContent = `❌ ${err.message}`;
+        alertBox.style.display = 'block';
+        alertBox.style.background = 'var(--color-warning-bg)';
+        alertBox.style.color = 'var(--color-warning-text)';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Process & Index into pgvector';
+      }
+    });
+
+    // =========================================================================
+    // 4B. Complete Event Management Controller (Admin Only)
+    // =========================================================================
+    let adminEventsCache = [];
+    let adminEvPage = 1;
+    const adminEvLimit = 10;
+    let adminEvRegsCache = [];
+    let adminEvRegsEventId = null;
+
+    function formatTaipeiShort(isoStr) {
+      if (!isoStr) return '—';
+      try {
+        const dt = new Date(isoStr);
+        if (isNaN(dt.getTime())) return isoStr;
+        return new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Taipei',
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(dt);
+      } catch (e) {
+        return isoStr;
+      }
+    }
+
+    function getAdminEventStatusBadge(lifecycle) {
+      if (lifecycle === 'upcoming') return '<span class="status-badge status-badge-published">🟢 Upcoming</span>';
+      if (lifecycle === 'ongoing') return '<span class="status-badge" style="background:#E1F5FE; color:#0277BD; border:1px solid #B3E5FC;">🔵 Ongoing</span>';
+      if (lifecycle === 'cancelled') return '<span class="status-badge" style="background:#FFEBEE; color:#C62828; border:1px solid #FFCDD2;">🔴 Cancelled</span>';
+      return '<span class="status-badge" style="background:#ECEFF1; color:#455A64; border:1px solid #CFD8DC;">⚫ Past</span>';
+    }
+
+    async function loadAdminEvents() {
+      const tbody = document.getElementById('admin-events-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:2rem; color:var(--color-text-muted);">Loading all events...</td></tr>';
+
+      const search = (document.getElementById('admin-ev-search')?.value || '').trim();
+      const timeframe = document.getElementById('admin-ev-timeframe')?.value || 'all';
+      const status = document.getElementById('admin-ev-status')?.value || 'all';
+      const sortRaw = document.getElementById('admin-ev-sort')?.value || 'created_at:desc';
+      const [sortBy, order] = sortRaw.split(':');
+      const token = getAdminToken();
+
+      const params = new URLSearchParams({
+        page: adminEvPage,
+        limit: adminEvLimit,
+        status,
+        timeframe,
+        sort_by: sortBy,
+        order
+      });
+      if (search) params.append('search', search);
+
+      try {
+        const res = await fetch(`${API_BASE}/admin/events?${params.toString()}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const s = data.summary || {};
+        document.getElementById('ev-stat-total').textContent = s.total_events ?? 0;
+        document.getElementById('ev-stat-upcoming').textContent = s.upcoming_events ?? 0;
+        document.getElementById('ev-stat-ongoing').textContent = s.ongoing_events ?? 0;
+        document.getElementById('ev-stat-past').textContent = s.past_events ?? 0;
+        document.getElementById('ev-stat-cancelled').textContent = s.cancelled_events ?? 0;
+
+        adminEventsCache = data.events || [];
+        renderAdminEventsTable(adminEventsCache, data.total || 0, data.page || 1, data.limit || adminEvLimit);
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:1.5rem; color:#C62828;">⚠️ ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function renderAdminEventsTable(events, total, page, limit) {
+      const tbody = document.getElementById('admin-events-tbody');
+      const badge = document.getElementById('admin-ev-total-badge');
+      const info = document.getElementById('admin-ev-pagination-info');
+      const prevBtn = document.getElementById('btn-admin-ev-prev');
+      const nextBtn = document.getElementById('btn-admin-ev-next');
+      const pageEl = document.getElementById('admin-ev-current-page');
+
+      badge.textContent = `Showing: ${total} Events`;
+
+      if (!events || events.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:2rem; color:var(--color-text-muted);">No events match your current search or filter criteria.</td></tr>';
+        info.textContent = `Showing 0 of ${total} events`;
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      tbody.innerHTML = events.map(ev => {
+        const isCancelled = ev.status === 'cancelled';
+        const capLabel = ev.capacity !== null && ev.capacity !== undefined ? `${ev.registered_count} / ${ev.capacity}` : `${ev.registered_count} / ∞`;
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(ev.title)}</strong>
+              <div style="font-size:0.74rem; color:var(--color-text-muted);">📍 ${escapeHtml(ev.location)} • ${escapeHtml((ev.category || '').toUpperCase())}</div>
+            </td>
+            <td>
+              <div style="font-weight:600; font-size:0.86rem;">${escapeHtml(ev.creator_name)}</div>
+              <div style="font-size:0.75rem; color:var(--color-text-muted);">${escapeHtml(ev.creator_email)}</div>
+            </td>
+            <td style="font-size:0.8rem;">
+              <div><strong>Start:</strong> ${formatTaipeiShort(ev.event_date)}</div>
+              ${ev.end_date ? `<div><strong>End:</strong> ${formatTaipeiShort(ev.end_date)}</div>` : ''}
+            </td>
+            <td style="font-size:0.8rem;">${formatTaipeiShort(ev.registration_deadline)}</td>
+            <td style="font-weight:700;">${capLabel}</td>
+            <td style="font-size:0.78rem;">${formatTaipeiShort(ev.created_at)}</td>
+            <td>${getAdminEventStatusBadge(ev.lifecycle_status)}</td>
+            <td>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <button class="table-action-btn btn-aev-view" data-id="${ev.id}" title="View full details">👁️</button>
+                <button class="table-action-btn btn-aev-regs" data-id="${ev.id}" title="View participants">👥</button>
+                <button class="table-action-btn btn-aev-edit" data-id="${ev.id}" title="Edit event">✏️</button>
+                <button class="table-action-btn btn-aev-cancel" data-id="${ev.id}" data-title="${escapeHtml(ev.title)}" data-next="${isCancelled ? 'active' : 'cancelled'}" title="${isCancelled ? 'Restore event' : 'Cancel event'}">${isCancelled ? '♻️' : '🚫'}</button>
+                <button class="table-action-btn btn-aev-delete" data-id="${ev.id}" data-title="${escapeHtml(ev.title)}" style="color:#C62828;" title="Delete event">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Bind row actions
+      tbody.querySelectorAll('.btn-aev-view').forEach(b => {
+        b.addEventListener('click', () => {
+          const ev = adminEventsCache.find(x => x.id === b.getAttribute('data-id'));
+          if (!ev) return;
+          document.getElementById('aev-view-title').textContent = ev.title;
+          document.getElementById('aev-view-body').innerHTML = `
+            <p><strong>Status:</strong> ${getAdminEventStatusBadge(ev.lifecycle_status)} (Registration: <code>${escapeHtml(ev.registration_status)}</code>)</p>
+            <p><strong>Creator:</strong> ${escapeHtml(ev.creator_name)} (${escapeHtml(ev.creator_email)})</p>
+            <p><strong>Organizer:</strong> ${escapeHtml(ev.organizer)} • <strong>Location:</strong> ${escapeHtml(ev.location)}</p>
+            <p><strong>Start:</strong> ${formatTaipeiShort(ev.event_date)} • <strong>End:</strong> ${formatTaipeiShort(ev.end_date)}</p>
+            <p><strong>Registration Deadline:</strong> ${formatTaipeiShort(ev.registration_deadline)}</p>
+            <p><strong>Participants:</strong> ${ev.registered_count} ${ev.capacity ? '/ ' + ev.capacity : '(Unlimited)'} • <strong>Created:</strong> ${formatTaipeiShort(ev.created_at)}</p>
+            <hr style="border:none; border-top:1px solid var(--color-border); margin:0.75rem 0;">
+            <p style="white-space:pre-wrap;">${escapeHtml(ev.description)}</p>
+          `;
+          document.getElementById('modal-admin-event-view').style.display = 'flex';
+        });
+      });
+
+      tbody.querySelectorAll('.btn-aev-regs').forEach(b => {
+        b.addEventListener('click', () => openAdminEventRegs(b.getAttribute('data-id')));
+      });
+
+      tbody.querySelectorAll('.btn-aev-edit').forEach(b => {
+        b.addEventListener('click', () => {
+          const ev = adminEventsCache.find(x => x.id === b.getAttribute('data-id'));
+          if (!ev) return;
+          document.getElementById('aev-edit-id').value = ev.id;
+          document.getElementById('aev-edit-title').value = ev.title || '';
+          document.getElementById('aev-edit-organizer').value = ev.organizer || '';
+          document.getElementById('aev-edit-location').value = ev.location || '';
+          document.getElementById('aev-edit-category').value = ev.category || 'cultural';
+          document.getElementById('aev-edit-capacity').value = ev.capacity || '';
+          document.getElementById('aev-edit-desc').value = ev.description || '';
+          document.getElementById('modal-admin-event-edit').style.display = 'flex';
+        });
+      });
+
+      tbody.querySelectorAll('.btn-aev-cancel').forEach(b => {
+        b.addEventListener('click', async () => {
+          const id = b.getAttribute('data-id');
+          const title = b.getAttribute('data-title');
+          const nextStatus = b.getAttribute('data-next');
+          const actionLabel = nextStatus === 'cancelled' ? 'CANCEL' : 'RESTORE';
+          if (!confirm(`Are you sure you want to ${actionLabel} the event "${title}"? Existing registration records will be preserved.`)) return;
+          try {
+            const res = await fetch(`${API_BASE}/admin/events/${id}/status`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getAdminToken()}` },
+              body: JSON.stringify({ status: nextStatus })
+            });
+            if (!res.ok) throw new Error('Failed to update event status.');
+            loadAdminEvents();
+          } catch (err) {
+            alert('⚠️ ' + err.message);
+          }
+        });
+      });
+
+      tbody.querySelectorAll('.btn-aev-delete').forEach(b => {
+        b.addEventListener('click', async () => {
+          const id = b.getAttribute('data-id');
+          const title = b.getAttribute('data-title');
+          if (!confirm(`PERMANENT DELETE: Are you sure you want to delete "${title}"? This will also remove its registration records and cannot be undone.`)) return;
+          try {
+            const res = await fetch(`${API_BASE}/admin/events/${id}`, {
+              method: 'DELETE',
+              headers: { 'Authorization': `Bearer ${getAdminToken()}` }
+            });
+            if (!res.ok) throw new Error('Failed to delete event.');
+            loadAdminEvents();
+          } catch (err) {
+            alert('⚠️ ' + err.message);
+          }
+        });
+      });
+
+      const startCount = (page - 1) * limit + 1;
+      const endCount = Math.min(page * limit, total);
+      info.textContent = `Showing ${startCount} to ${endCount} of ${total} events`;
+      pageEl.textContent = `Page ${page}`;
+      prevBtn.disabled = (page <= 1);
+      nextBtn.disabled = (endCount >= total);
+    }
+
+    async function openAdminEventRegs(eventId) {
+      adminEvRegsEventId = eventId;
+      const modal = document.getElementById('modal-admin-event-regs');
+      const tbody = document.getElementById('aev-regs-tbody');
+      const summary = document.getElementById('aev-regs-summary');
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:1.5rem;">Loading participants...</td></tr>';
+      summary.innerHTML = '';
+      modal.style.display = 'flex';
+
+      try {
+        const res = await fetch(`${API_BASE}/events/${eventId}/registrations`, {
+          headers: { 'Authorization': `Bearer ${getAdminToken()}` }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
+        const evInfo = data.event || {};
+        document.getElementById('aev-regs-title').textContent = `Participants — ${evInfo.title || 'Event'}`;
+        summary.innerHTML = `
+          <span><strong>Registered:</strong> ${evInfo.total_registered ?? 0}</span>
+          <span><strong>Capacity:</strong> ${evInfo.capacity ?? 'Unlimited'}</span>
+          <span><strong>Available:</strong> ${evInfo.available_spaces ?? '∞'}</span>
+          <span><strong>Cancelled:</strong> ${evInfo.cancelled_count ?? 0}</span>
+        `;
+
+        adminEvRegsCache = data.participants || [];
+        if (adminEvRegsCache.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:1.5rem; color:var(--color-text-muted);">No registrations recorded for this event yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = adminEvRegsCache.map(p => `
+          <tr>
+            <td><strong>${escapeHtml(p.student_name)}</strong></td>
+            <td><a href="mailto:${escapeHtml(p.student_email)}">${escapeHtml(p.student_email)}</a></td>
+            <td>${formatTaipeiShort(p.created_at)}</td>
+            <td><span class="status-badge ${p.status === 'cancelled' ? 'status-badge-draft' : 'status-badge-published'}">${escapeHtml(p.status || 'registered')}</span></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:1.5rem; color:#C62828;">⚠️ ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    // Event Modal Close & Submit Handlers
+    document.getElementById('btn-close-aev-view').addEventListener('click', () => document.getElementById('modal-admin-event-view').style.display = 'none');
+    document.getElementById('btn-close-aev-view-2').addEventListener('click', () => document.getElementById('modal-admin-event-view').style.display = 'none');
+    document.getElementById('btn-close-aev-edit').addEventListener('click', () => document.getElementById('modal-admin-event-edit').style.display = 'none');
+    document.getElementById('btn-cancel-aev-edit').addEventListener('click', () => document.getElementById('modal-admin-event-edit').style.display = 'none');
+    document.getElementById('btn-close-aev-regs').addEventListener('click', () => document.getElementById('modal-admin-event-regs').style.display = 'none');
+    document.getElementById('btn-close-aev-regs-2').addEventListener('click', () => document.getElementById('modal-admin-event-regs').style.display = 'none');
+
+    document.getElementById('btn-aev-regs-csv').addEventListener('click', () => {
+      if (!adminEvRegsCache.length) { alert('No registrations to export.'); return; }
+      const header = ['Participant Name', 'Email', 'Registered At (Taiwan Time)', 'Status'];
+      const rows = adminEvRegsCache.map(p => [
+        `"${String(p.student_name || '').replace(/"/g, '""')}"`,
+        `"${String(p.student_email || '').replace(/"/g, '""')}"`,
+        `"${formatTaipeiShort(p.created_at)}"`,
+        `"${p.status || 'registered'}"`
+      ].join(','));
+      const blob = new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `admin-event-participants-${adminEvRegsEventId}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('admin-event-edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('aev-edit-id').value;
+      const capVal = document.getElementById('aev-edit-capacity').value.trim();
+      const payload = {
+        title: document.getElementById('aev-edit-title').value.trim(),
+        organizer: document.getElementById('aev-edit-organizer').value.trim(),
+        location: document.getElementById('aev-edit-location').value.trim(),
+        category: document.getElementById('aev-edit-category').value,
+        description: document.getElementById('aev-edit-desc').value.trim()
+      };
+      if (capVal) payload.capacity = parseInt(capVal, 10);
+
+      try {
+        const res = await fetch(`${API_BASE}/admin/events/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getAdminToken()}` },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'Update failed.');
+        document.getElementById('modal-admin-event-edit').style.display = 'none';
+        loadAdminEvents();
+      } catch (err) {
+        alert('⚠️ ' + err.message);
+      }
+    });
+
+    // Event Filter & Pagination Listeners
+    document.getElementById('admin-ev-search').addEventListener('input', debounce(() => { adminEvPage = 1; loadAdminEvents(); }, 250));
+    document.getElementById('admin-ev-timeframe').addEventListener('change', () => { adminEvPage = 1; loadAdminEvents(); });
+    document.getElementById('admin-ev-status').addEventListener('change', () => { adminEvPage = 1; loadAdminEvents(); });
+    document.getElementById('admin-ev-sort').addEventListener('change', () => { adminEvPage = 1; loadAdminEvents(); });
+    document.getElementById('btn-refresh-admin-events').addEventListener('click', loadAdminEvents);
+    document.getElementById('btn-admin-ev-prev').addEventListener('click', () => { if (adminEvPage > 1) { adminEvPage--; loadAdminEvents(); } });
+    document.getElementById('btn-admin-ev-next').addEventListener('click', () => { adminEvPage++; loadAdminEvents(); });
+
+    // =========================================================================
+    // 5. Student & Website Feedback Controller (Admin Only)
+    // =========================================================================
+    async function loadFeedback() {
+      const tbody = document.getElementById('feedback-tbody');
+      const token = getAdminToken();
+      const cat = document.getElementById('fb-category-filter')?.value || 'all';
+      const st = document.getElementById('fb-status-filter')?.value || 'all';
+
+      const params = new URLSearchParams();
+      if (cat && cat !== 'all') params.append('category', cat);
+      if (st && st !== 'all') params.append('status', st);
+
+      try {
+        const res = await fetch(`${API_BASE}/admin/feedback?${params.toString()}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const list = await res.json();
+        if (!list || list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--color-text-muted);">No feedback submissions found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(f => {
+          const catBadge = f.rating
+            ? `<span class="badge">⭐ ${f.rating}/5 (AI)</span>`
+            : `<span class="badge">${escapeHtml((f.category || 'general').replace('_', ' ').toUpperCase())}</span>`;
+          const text = f.message || f.comment || 'No message';
+          const submitterName = f.name || (f.profiles && f.profiles.full_name) || 'Guest';
+          const submitterEmail = f.email || (f.profiles && f.profiles.email) || '';
+          const curStatus = f.status || 'new';
+          return `
+            <tr>
+              <td>${catBadge}</td>
+              <td style="max-width: 340px; white-space: pre-wrap; font-size: 0.86rem;">${escapeHtml(text)}</td>
+              <td>
+                <div style="font-weight: 600; font-size: 0.85rem;">${escapeHtml(submitterName)}</div>
+                ${submitterEmail ? `<div style="font-size: 0.75rem; color: var(--color-text-muted);">${escapeHtml(submitterEmail)}</div>` : ''}
+              </td>
+              <td>
+                <select class="toolbar-select fb-status-select" data-id="${f.id}" style="padding: 0.25rem 0.45rem; font-size: 0.78rem;">
+                  <option value="new" ${curStatus === 'new' ? 'selected' : ''}>New</option>
+                  <option value="reviewed" ${curStatus === 'reviewed' ? 'selected' : ''}>Reviewed</option>
+                  <option value="resolved" ${curStatus === 'resolved' ? 'selected' : ''}>Resolved</option>
+                </select>
+              </td>
+              <td style="font-size: 0.8rem;">${formatTaipeiShort(f.created_at)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.fb-status-select').forEach(sel => {
+          sel.addEventListener('change', async () => {
+            const id = sel.getAttribute('data-id');
+            const newSt = sel.value;
+            try {
+              await fetch(`${API_BASE}/admin/feedback/${id}/status`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getAdminToken()}` },
+                body: JSON.stringify({ status: newSt })
+              });
+            } catch (e) {
+              alert('Failed to update feedback status.');
+            }
+          });
+        });
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #C62828; padding: 1.5rem;">⚠️ Unable to load feedback: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    document.getElementById('fb-category-filter')?.addEventListener('change', loadFeedback);
+    document.getElementById('fb-status-filter')?.addEventListener('change', loadFeedback);
+    document.getElementById('btn-refresh-feedback')?.addEventListener('click', loadFeedback);
+
+    // =========================================================================
+    // 6. Admin Role Verification & Guard Controller
+    // =========================================================================
+    async function checkAdminAccess() {
+      const guard = document.getElementById('admin-auth-guard');
+      const content = document.getElementById('admin-content-area');
+      const guardTitle = document.getElementById('guard-title');
+      const guardDesc = document.getElementById('guard-desc');
+      const guardIcon = document.getElementById('guard-icon');
+      const guardActions = document.getElementById('guard-actions');
+
+      const session = window.authManager ? window.authManager.loadSession() : null;
+      adminSession = session;
+
+      if (!session || !session.access_token) {
+        // Not logged in -> Show Login Guard
+        guard.style.display = 'block';
+        content.style.display = 'none';
+        guardIcon.textContent = '🔒';
+        guardTitle.textContent = 'Administrator Access Required';
+        guardDesc.innerHTML = 'This management console is restricted to MingalarMate platform administrators. You must sign in with an account that has <strong>Admin</strong> privileges.';
+        guardActions.innerHTML = `
+          <button id="btn-guard-signin" class="btn btn-primary" style="padding: 0.6rem 1.4rem;">
+            🔑 Sign In as Admin
+          </button>
+          <a href="../index.html" class="btn btn-secondary" style="padding: 0.6rem 1.4rem;">
+            🏠 Return to Home
+          </a>
+        `;
+        document.getElementById('btn-guard-signin').addEventListener('click', () => {
+          if (window.authManager) window.authManager.openModal();
+        });
+        return;
+      }
+
+      // User is logged in -> Verify Role from Supabase profiles
+      try {
+        const user = session.user;
+        const url = `${SUPABASE_URL}/rest/v1/profiles?id=eq.${user.id}&select=*`;
+        const res = await fetch(url, {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${session.access_token}`
+          }
+        });
+
+        let role = 'student';
+        let email = user.email || 'user';
+        if (res.ok) {
+          const rows = await res.json();
+          if (rows && rows.length > 0) {
+            role = rows[0].role || 'student';
+            email = rows[0].email || email;
+          }
+        }
+
+        if (role !== 'admin') {
+          // Logged in as student -> Access Denied
+          guard.style.display = 'block';
+          content.style.display = 'none';
+          guardIcon.textContent = '🚫';
+          guardTitle.textContent = 'Access Denied: Student Account';
+          guardDesc.innerHTML = `You are currently signed in as <strong>${email}</strong> with the <strong>Student</strong> role (<code>role: student</code>).<br>Only accounts with the <strong>Administrator</strong> role can access this console.`;
+          
+          guardActions.innerHTML = `
+            <button id="btn-guard-signout" class="btn btn-secondary" style="padding: 0.6rem 1.4rem;">
+              Sign Out & Switch Account
+            </button>
+            <a href="../index.html" class="btn btn-primary" style="padding: 0.6rem 1.4rem;">
+              🏠 Return to Student Portal
+            </a>
+          `;
+
+          document.getElementById('btn-guard-signout').addEventListener('click', async () => {
+            if (window.authManager) await window.authManager.logout();
+            window.location.reload();
+          });
+          return;
+        }
+
+        // Verified Administrator!
+        guard.style.display = 'none';
+        content.style.display = 'block';
+
+        const pageMeta = document.querySelector('.page-meta');
+        if (pageMeta) {
+          pageMeta.innerHTML = `<span>🟢 Verified Administrator: <strong>${email}</strong></span> • <span>Database: Supabase PostgreSQL & pgvector</span>`;
+        }
+
+        // Initialize admin views
+        loadMetrics();
+        loadUsers();
+        loadAdminEvents();
+        loadArticles();
+        loadDocuments();
+        loadFeedback();
+
+        // Deep-link support from Sidebar (?tab=tab-users, tab-events, tab-pdf, tab-articles, tab-feedback)
+        const requestedTab = new URLSearchParams(window.location.search).get('tab');
+        if (requestedTab) {
+          const targetTabBtn = document.querySelector(`.admin-tab[data-tab="${requestedTab}"]`);
+          if (targetTabBtn) targetTabBtn.click();
+        }
+
+      } catch (err) {
+        console.error('Error verifying admin status:', err);
+      }
+    }
+
+    // Utility: XSS escape
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Utility: Debounce for search inputs
+    function debounce(func, wait) {
+      let timeout;
+      return function(...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), wait);
+      };
+    }
+
+    // Initialization
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(checkAdminAccess, 150);
+    });
+    window.addEventListener('storage', checkAdminAccess);
+  </script>
+</body>
+</html>

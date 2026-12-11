@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MingalarMate Student Profile: manage your personal profile, avatar, privacy settings, forum posts, comments, and event history.">
+  <title>Student Profile — MingalarMate</title>
+  <link rel="stylesheet" href="../assets/css/style.css?v=2.2">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg">
+  <style>
+    .profile-hero-card {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: var(--space-xl);
+      align-items: start;
+      padding: var(--space-xl);
+    }
+    .avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .avatar-circle {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--color-primary-light, #F3DFD5);
+      background: linear-gradient(135deg, var(--color-primary, #C85A32), #D47334);
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: 800;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .profile-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.65rem;
+      margin: var(--space-md) 0;
+      padding: 0.85rem 1rem;
+      background: var(--color-surface-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border-subtle);
+      font-size: 0.86rem;
+    }
+    .lang-chip {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      background: #FFF0EC;
+      color: var(--color-primary-dark);
+      border: 1px solid #F0D9C8;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .activity-tab-bar {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--color-border);
+      margin-bottom: var(--space-lg);
+      overflow-x: auto;
+    }
+    .activity-tab {
+      background: none;
+      border: none;
+      padding: 0.7rem 1.1rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: var(--color-text-muted);
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .activity-tab.active {
+      color: var(--color-primary);
+      border-bottom-color: var(--color-primary);
+      font-weight: 700;
+    }
+    .activity-item-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      padding: 1rem;
+    }
+    .modal-panel {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFF;
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      position: relative;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.22);
+    }
+    @media (max-width: 700px) {
+      .profile-hero-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Shared Site Header -->
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="../index.html" class="site-brand" aria-label="MingalarMate Home">
+        <img src="../assets/images/logo.svg" alt="" class="brand-icon" width="36" height="36">
+        <span class="brand-text">
+          <span class="brand-title">MingalarMate</span>
+          <span class="brand-subtitle">Student Profile</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-icon"></span>
+      </button>
+
+      <nav id="primary-navigation" class="site-nav" aria-label="Main menu">
+        <ul class="nav-list">
+          <li><a href="../index.html" class="nav-link" data-i18n="nav.home">Home</a></li>
+          <li><a href="study-in-taiwan.html" class="nav-link" data-i18n="nav.study">Study</a></li>
+          <li><a href="living-in-taiwan.html" class="nav-link" data-i18n="nav.living">Living</a></li>
+          <li><a href="part-time-jobs.html" class="nav-link" data-i18n="nav.jobs">Jobs</a></li>
+          <li><a href="about.html" class="nav-link" data-i18n="nav.about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <header class="page-banner">
+      <div class="container page-banner-content">
+        <span class="badge" id="profile-banner-badge" data-i18n="profile.badge">Student Identity</span>
+        <h1 class="page-title" id="profile-banner-title" data-i18n="profile.title">My Student Profile</h1>
+        <p class="page-lead" id="profile-banner-lead">
+          Manage your student introduction, avatar, privacy controls, and track all your forum discussions, comments, and campus events.
+        </p>
+      </div>
+    </header>
+
+    <div class="container section">
+      <!-- Auth Guard (for guests visiting own profile) -->
+      <div id="profile-auth-guard" style="display: none; max-width: 560px; margin: 1.5rem auto; text-align: center;">
+        <div class="card" style="padding: var(--space-2xl); border-top: 5px solid var(--color-primary);">
+          <div style="font-size: 3rem; margin-bottom: 0.5rem;">👤</div>
+          <h2 style="margin-bottom: 0.5rem;" data-i18n="profile.signInPromptTitle">Sign In to View Your Profile</h2>
+          <p style="color: var(--color-text-muted); margin-bottom: var(--space-lg);" data-i18n="profile.signInPromptDesc">
+            Please sign in or create a free MingalarMate student account to customize your profile, upload an avatar, and track your forum &amp; event activity.
+          </p>
+          <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+            <button id="btn-profile-signin" class="btn btn-primary">🔑 <span data-i18n="nav.signIn">Sign In</span></button>
+            <button id="btn-profile-register" class="btn btn-secondary">✨ <span data-i18n="nav.register">Create Account</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading / Error Banner -->
+      <div id="profile-status-banner" style="display: none; padding: 1rem; border-radius: var(--radius-md); margin-bottom: var(--space-lg); text-align: center;"></div>
+
+      <!-- Main Profile Content -->
+      <div id="profile-main-area" style="display: none;">
+        <!-- Profile Overview Card -->
+        <section class="card profile-hero-card" style="margin-bottom: var(--space-2xl);">
+          <div class="avatar-wrap">
+            <div class="avatar-circle" id="profile-avatar-box">🎓</div>
+            <div id="avatar-controls" style="display: none; flex-direction: column; gap: 0.35rem; width: 100%;">
+              <input type="file" id="avatar-file-input" accept="image/jpeg,image/png,image/webp" style="display: none;">
+              <button type="button" id="btn-upload-avatar" class="btn btn-secondary" style="padding: 0.35rem 0.6rem; font-size: 0.78rem; width: 100%;">📷 <span data-i18n="profile.changePhoto">Change Photo</span></button>
+              <button type="button" id="btn-remove-avatar" class="btn btn-secondary" style="display: none; padding: 0.3rem 0.6rem; font-size: 0.74rem; color: #C62828; width: 100%;">🗑️ <span data-i18n="profile.removePhoto">Remove Photo</span></button>
+              <div id="avatar-upload-msg" style="font-size: 0.72rem; text-align: center; color: var(--color-text-muted);">JPG, PNG, WebP (Max 2MB)</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 0.75rem;">
+              <div>
+                <h2 id="profile-display-name" style="margin: 0 0 0.25rem 0;">Student Name</h2>
+                <div id="profile-email-row" style="font-size: 0.85rem; color: var(--color-text-muted); display: none;">
+                  ✉️ <span id="profile-email-text"></span> <span style="font-size: 0.74rem; background: var(--color-surface-subtle); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--color-border);">Private • Auth Account</span>
+                </div>
+              </div>
+              <button type="button" id="btn-open-edit-profile" class="btn btn-primary" style="display: none; padding: 0.45rem 1.1rem; font-size: 0.88rem;">
+                ✏️ <span data-i18n="profile.editProfile">Edit Profile</span>
+              </button>
+            </div>
+
+            <div class="profile-meta-grid" id="profile-meta-grid"></div>
+
+            <div id="profile-bio-box" style="margin-bottom: var(--space-md); line-height: 1.6; font-size: 0.94rem; color: var(--color-text);"></div>
+
+            <div id="profile-languages-box" style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: var(--space-sm);"></div>
+            <div id="profile-socials-box" style="display: flex; gap: 0.6rem; flex-wrap: wrap; font-size: 0.84rem;"></div>
+          </div>
+        </section>
+
+        <!-- My Activity Section (Own Profile) -->
+        <section id="my-activity-section" style="display: none;">
+          <h2 style="margin-bottom: var(--space-md);">📊 <span data-i18n="profile.myActivity">My Activity</span></h2>
+
+          <div class="activity-tab-bar" role="tablist">
+            <button class="activity-tab active" data-tab="act-posts">📝 <span data-i18n="profile.tabPosts">My Forum Posts</span> (<span id="cnt-posts">0</span>)</button>
+            <button class="activity-tab" data-tab="act-comments">💬 <span data-i18n="profile.tabComments">My Comments &amp; Replies</span> (<span id="cnt-comments">0</span>)</button>
+            <button class="activity-tab" data-tab="act-ev-created">🎉 <span data-i18n="profile.tabEventsCreated">Events I Created</span> (<span id="cnt-ev-created">0</span>)</button>
+            <button class="activity-tab" data-tab="act-ev-registered">🎫 <span data-i18n="profile.tabEventsRegistered">Events I Registered For</span> (<span id="cnt-ev-reg">0</span>)</button>
+          </div>
+
+          <div id="act-posts" class="activity-tab-panel" style="display: flex; flex-direction: column; gap: 0.85rem;"></div>
+          <div id="act-comments" class="activity-tab-panel" style="display: none; flex-direction: column; gap: 0.85rem;"></div>
+          <div id="act-ev-created" class="activity-tab-panel" style="display: none; flex-direction: column; gap: 0.85rem;"></div>
+          <div id="act-ev-registered" class="activity-tab-panel" style="display: none; flex-direction: column; gap: 0.85rem;"></div>
+        </section>
+
+        <!-- Public Activity Section (Viewing Another Student's Profile) -->
+        <section id="public-activity-section" style="display: none;">
+          <div class="grid-2" style="gap: var(--space-xl);">
+            <div class="card">
+              <h3>📝 Public Forum Posts</h3>
+              <div id="pub-posts-list" style="display: flex; flex-direction: column; gap: 0.65rem; margin-top: 0.75rem;"></div>
+            </div>
+            <div class="card">
+              <h3>🎉 Events Hosted</h3>
+              <div id="pub-events-list" style="display: flex; flex-direction: column; gap: 0.65rem; margin-top: 0.75rem;"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: Edit Profile Modal                                           -->
+    <!-- ===================================================================== -->
+    <div id="modal-edit-profile" class="modal-backdrop">
+      <div class="modal-panel">
+        <button id="btn-close-edit-profile" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        <h3 style="margin-bottom: var(--space-md); color: var(--color-primary-dark);">Edit Student Profile</h3>
+
+        <form id="form-edit-profile">
+          <div style="margin-bottom: 0.7rem;">
+            <label style="display: block; font-weight: 600; font-size: 0.84rem; margin-bottom: 0.2rem;">Display / Full Name *</label>
+            <input type="text" id="ep-name" required maxlength="120" style="width: 100%; padding: 0.55rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;">
+          </div>
+
+          <div style="margin-bottom: 0.7rem;">
+            <label style="display: block; font-weight: 600; font-size: 0.84rem; margin-bottom: 0.2rem;">Account Email (Read-only)</label>
+            <input type="email" id="ep-email" disabled style="width: 100%; padding: 0.55rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-subtle); color: var(--color-text-muted); font-family: inherit;">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.7rem;">
+            <div>
+              <label style="display: block; font-weight: 600; font-size: 0.84rem; margin-bottom: 0.2rem;">Nationality / Country</label>
+              <input type="text" id="ep-nationality" placeholder="e.g. Myanmar" maxlength="100" style="width: 100%; padding: 0.55rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;">
+            </div>
+            <div>
+              <label style="display: block; font-weight: 600; font-size: 0.84rem; margin-bottom: 0.2rem;">Academic Year</label>
+              <select id="ep-year" style="width: 100%; padding: 0.55rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #FFF; font-family: inherit;">
+                <option value="">Select year...</option>
+                <option value="Freshman (Year 1)">Freshman (Year 1)</option>
+                <option value="Sophomore (Year 2)">Sophomore (Year 2)</option>
+                <option value="Junior (Year 3)">Junior (Year 3)</option>
+                <option value="Senior (Year 4)">Senior (Year 4)</option>
+                <option value="Master's Student">Master's Student</option>
+                <option value="PhD Candidate">PhD Candidate</option>
+                <option value="Language Center / Exchange">Language Center / Exchange</option>
+                <option value="Alumni">Alumni</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.7rem;">
+            <div>
+              <label style="display: block; font-weight: 600; font-size: 0.84rem; margin-bottom: 0.2rem;">University</label>
+              <input type="text" id="ep-university" placeholder="e.g. National Chi Nan University (NCNU)" maxlength="160" style="width: 100%; padding: 0.55rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;">
+            </div>
+            <div>
+              <label style="display: block; font-weight: 600; font-size: 0.84rem; margin-bottom: 0.2rem;">Department / Major</label>
+              <input type="text" id="ep-department" placeholder="e.g. Computer Science / IB" maxlength="160" style="width: 100%; padding: 0.55rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;">
+            </div>
+          </div>
+
+          <div style="margin-bottom: 0.7rem;">
+            <label style="display: block; font-weight: 600; font-size: 0.84rem; margin-bottom: 0.2rem;">Languages (comma-separated)</label>
+            <input type="text" id="ep-languages" placeholder="e.g. Burmese, English, Mandarin Chinese" style="width: 100%; padding: 0.55rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;">
+          </div>
+
+          <div style="margin-bottom: 0.7rem;">
+            <label style="display: block; font-weight: 600; font-size: 0.84rem; margin-bottom: 0.2rem;">Short Introduction / Bio</label>
+            <textarea id="ep-bio" rows="3" maxlength="600" placeholder="Tell fellow students about your studies, interests, or hobbies in Taiwan..." style="width: 100%; padding: 0.55rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;"></textarea>
+          </div>
+
+          <!-- Optional Social Links -->
+          <div style="background: var(--color-surface-subtle); padding: 0.75rem; border-radius: var(--radius-sm); margin-bottom: 0.75rem; border: 1px solid var(--color-border-subtle);">
+            <div style="font-weight: 700; font-size: 0.82rem; margin-bottom: 0.45rem;">🔗 Optional Social Links</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+              <input type="url" id="ep-social-fb" placeholder="Facebook URL" style="width:100%; padding:0.45rem; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-size:0.82rem;">
+              <input type="url" id="ep-social-ig" placeholder="Instagram URL" style="width:100%; padding:0.45rem; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-size:0.82rem;">
+              <input type="url" id="ep-social-li" placeholder="LinkedIn URL" style="width:100%; padding:0.45rem; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-size:0.82rem;">
+              <input type="url" id="ep-social-gh" placeholder="GitHub / Website URL" style="width:100%; padding:0.45rem; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-size:0.82rem;">
+            </div>
+          </div>
+
+          <!-- Privacy Controls -->
+          <div style="background: var(--color-surface-subtle); padding: 0.75rem; border-radius: var(--radius-sm); margin-bottom: 0.85rem; border: 1px solid var(--color-border-subtle);">
+            <div style="font-weight: 700; font-size: 0.82rem; margin-bottom: 0.4rem;">🔒 Public Profile Visibility (Email is always private)</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; font-size: 0.82rem;">
+              <label style="cursor:pointer;"><input type="checkbox" id="ep-priv-uni" checked> Show University & Major</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="ep-priv-nat" checked> Show Nationality</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="ep-priv-bio" checked> Show Bio</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="ep-priv-soc" checked> Show Social Links</label>
+            </div>
+          </div>
+
+          <div id="ep-alert" style="display: none; padding: 0.55rem 0.75rem; border-radius: var(--radius-sm); font-size: 0.84rem; margin-bottom: 0.75rem;"></div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+            <button type="button" id="btn-cancel-edit-profile" class="btn btn-secondary">Cancel</button>
+            <button type="submit" id="btn-save-profile" class="btn btn-primary">Save Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: Edit Own Post / Comment Modal                                -->
+    <!-- ===================================================================== -->
+    <div id="modal-edit-activity" class="modal-backdrop">
+      <div class="modal-panel" style="max-width: 520px;">
+        <button id="btn-close-edit-act" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        <h3 id="ea-title-heading" style="margin-bottom: var(--space-md);">Edit</h3>
+        <form id="form-edit-activity">
+          <input type="hidden" id="ea-type">
+          <input type="hidden" id="ea-id">
+          <div id="ea-post-title-wrap" style="margin-bottom: 0.7rem;">
+            <label style="display:block; font-weight:600; font-size:0.84rem; margin-bottom:0.2rem;">Post Title *</label>
+            <input type="text" id="ea-post-title" style="width:100%; padding:0.55rem; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-family:inherit;">
+          </div>
+          <div style="margin-bottom: 0.85rem;">
+            <label style="display:block; font-weight:600; font-size:0.84rem; margin-bottom:0.2rem;">Content *</label>
+            <textarea id="ea-content" required rows="5" style="width:100%; padding:0.55rem; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-family:inherit;"></textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+            <button type="button" id="btn-cancel-edit-act" class="btn btn-secondary">Cancel</button>
+            <button type="submit" id="btn-save-edit-act" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Shared Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3>
+            <img src="../assets/images/logo.svg" alt="" width="24" height="24" style="filter: brightness(1.2);">
+            MingalarMate
+          </h3>
+          <p class="footer-desc">
+            A welcoming student guide dedicated to helping Myanmar and international students thrive during their academic journey and everyday life in Taiwan.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading" data-i18n="footer.guidesHeading">Website Guides</h4>
+          <ul class="footer-links">
+            <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+            <li><a href="information-center.html" data-i18n="sidebar.infoCenter">Information Center</a></li>
+            <li><a href="community-forum.html" data-i18n="sidebar.forum">Community Forum</a></li>
+            <li><a href="events.html" data-i18n="sidebar.events">Campus Events</a></li>
+            <li><a href="study-in-taiwan.html" data-i18n="home.cardStudyTitle">Study in Taiwan</a></li>
+            <li><a href="living-in-taiwan.html" data-i18n="home.cardLivingTitle">Living in Taiwan</a></li>
+            <li><a href="part-time-jobs.html" data-i18n="home.cardJobsTitle">Part-time Jobs</a></li>
+            <li><a href="about.html" data-i18n="home.cardAboutTitle">About MingalarMate</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading" data-i18n="footer.portalsHeading">Official Portals</h4>
+          <ul class="footer-links">
+            <li><a href="https://www.studyintaiwan.org" target="_blank" rel="noopener noreferrer">Study in Taiwan ↗</a></li>
+            <li><a href="https://english.moe.gov.tw" target="_blank" rel="noopener noreferrer">Ministry of Education (MOE) ↗</a></li>
+            <li><a href="https://www.immigration.gov.tw" target="_blank" rel="noopener noreferrer">National Immigration Agency (NIA) ↗</a></li>
+            <li><a href="https://ezwp.wda.gov.tw" target="_blank" rel="noopener noreferrer">EZ Work Taiwan (Work Permits) ↗</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          &copy; <span id="current-year">2026</span> MingalarMate. Independent Student Information Project.
+        </div>
+        <div class="footer-disclaimer">
+          Information provided for educational orientation only. Not legal, immigration, or professional advice. Last reviewed: November 2026.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../assets/js/i18n.js?v=2.3"></script>
+  <script src="../assets/js/main.js?v=2.3"></script>
+  <script src="../assets/js/auth.js?v=2.3"></script>
+  <script src="../assets/js/chat.js?v=2.3"></script>
+
+  <!-- Profile & Activity Controller -->
+  <script>
+    const API_BASE = window.MINGALARMATE_API_URL || '';
+    const urlParams = new URLSearchParams(window.location.search);
+    const viewedUserId = urlParams.get('id'); // null = own profile
+
+    let currentProfile = null;
+    let currentActivity = { forum_posts: [], forum_comments: [], events_created: [], events_registered: [] };
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      try {
+        return new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Taipei', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(new Date(iso));
+      } catch (e) { return iso; }
+    }
+
+    function getAuthHeaders(includeJson = true) {
+      const h = {};
+      if (includeJson) h['Content-Type'] = 'application/json';
+      const tok = window.authManager ? window.authManager.getAccessToken() : null;
+      if (tok) h['Authorization'] = `Bearer ${tok}`;
+      return h;
+    }
+
+    function showStatusBanner(msg, isError = false) {
+      const el = document.getElementById('profile-status-banner');
+      if (!msg) { el.style.display = 'none'; return; }
+      el.textContent = msg;
+      el.style.display = 'block';
+      el.style.background = isError ? 'var(--color-warning-bg)' : 'var(--color-info-bg)';
+      el.style.color = isError ? 'var(--color-warning-text)' : 'var(--color-info-text)';
+    }
+
+    function renderProfileCard(p, isOwn) {
+      const avatarBox = document.getElementById('profile-avatar-box');
+      const initials = (p.full_name || 'S').trim().charAt(0).toUpperCase();
+      if (p.avatar_url) {
+        avatarBox.innerHTML = `<img src="${escapeHtml(p.avatar_url)}" alt="${escapeHtml(p.full_name || 'Avatar')}" onerror="this.parentElement.textContent='${initials}'">`;
+      } else {
+        avatarBox.textContent = initials;
+      }
+
+      document.getElementById('profile-display-name').textContent = p.full_name || 'MingalarMate Student';
+
+      // Email shown ONLY on own profile (never on public profiles)
+      const emailRow = document.getElementById('profile-email-row');
+      if (isOwn && p.email) {
+        emailRow.style.display = 'block';
+        document.getElementById('profile-email-text').textContent = p.email;
+      } else {
+        emailRow.style.display = 'none';
+      }
+
+      document.getElementById('btn-open-edit-profile').style.display = isOwn ? 'inline-flex' : 'none';
+      document.getElementById('avatar-controls').style.display = isOwn ? 'flex' : 'none';
+      document.getElementById('btn-remove-avatar').style.display = (isOwn && p.avatar_url) ? 'block' : 'none';
+
+      const joined = p.created_at ? new Date(p.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+      const metaItems = [
+        p.university ? `<div><strong>🏫 University:</strong><br>${escapeHtml(p.university)}</div>` : '',
+        p.department ? `<div><strong>📚 Department:</strong><br>${escapeHtml(p.department)}</div>` : '',
+        p.academic_year ? `<div><strong>🎓 Academic Year:</strong><br>${escapeHtml(p.academic_year)}</div>` : '',
+        p.nationality ? `<div><strong>🌍 Country:</strong><br>${escapeHtml(p.nationality)}</div>` : '',
+        `<div><strong>📅 Joined:</strong><br>${joined}</div>`
+      ].filter(Boolean);
+      document.getElementById('profile-meta-grid').innerHTML = metaItems.join('');
+
+      document.getElementById('profile-bio-box').textContent = p.bio || (isOwn ? 'No bio yet — click Edit Profile to introduce yourself to fellow students!' : '');
+
+      const langs = Array.isArray(p.languages) ? p.languages : [];
+      document.getElementById('profile-languages-box').innerHTML = langs.map(l => `<span class="lang-chip">🗣️ ${escapeHtml(l)}</span>`).join('');
+
+      const socials = p.social_links || {};
+      const socialHtml = Object.entries(socials).filter(([, v]) => v).map(([k, v]) =>
+        `<a href="${escapeHtml(v)}" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary); font-weight:600; text-transform:capitalize;">🔗 ${escapeHtml(k)} ↗</a>`
+      ).join('');
+      document.getElementById('profile-socials-box').innerHTML = socialHtml;
+    }
+
+    async function loadPage() {
+      const guard = document.getElementById('profile-auth-guard');
+      const mainArea = document.getElementById('profile-main-area');
+      const isAuth = !!(window.authManager && window.authManager.isAuthenticated());
+      const currentUser = window.authManager ? window.authManager.getUser() : null;
+      const isViewingOther = !!(viewedUserId && (!currentUser || viewedUserId !== currentUser.id));
+
+      if (!isViewingOther) {
+        if (!isAuth) {
+          guard.style.display = 'block';
+          mainArea.style.display = 'none';
+          showStatusBanner('');
+          return;
+        }
+        guard.style.display = 'none';
+        showStatusBanner('Loading your profile and activity...', false);
+        try {
+          const [profRes, actRes] = await Promise.all([
+            fetch(`${API_BASE}/profiles/me`, { headers: getAuthHeaders() }),
+            fetch(`${API_BASE}/profiles/me/activity`, { headers: getAuthHeaders() })
+          ]);
+          if (!profRes.ok) throw new Error('Unable to load your profile.');
+          currentProfile = await profRes.json();
+          currentActivity = actRes.ok ? await actRes.json() : currentActivity;
+
+          showStatusBanner('');
+          mainArea.style.display = 'block';
+          document.getElementById('my-activity-section').style.display = 'block';
+          document.getElementById('public-activity-section').style.display = 'none';
+          renderProfileCard(currentProfile, true);
+          renderAllActivityTabs();
+        } catch (err) {
+          showStatusBanner('⚠️ ' + err.message, true);
+        }
+      } else {
+        // Public Profile Mode
+        guard.style.display = 'none';
+        document.getElementById('profile-banner-title').textContent = 'Student Public Profile';
+        document.getElementById('profile-banner-lead').textContent = 'Viewing public student profile on MingalarMate.';
+        showStatusBanner('Loading student profile...', false);
+        try {
+          const res = await fetch(`${API_BASE}/profiles/${viewedUserId}`);
+          if (!res.ok) throw new Error('Student profile not found.');
+          const data = await res.json();
+          showStatusBanner('');
+          mainArea.style.display = 'block';
+          document.getElementById('my-activity-section').style.display = 'none';
+          document.getElementById('public-activity-section').style.display = 'block';
+          renderProfileCard(data.profile || {}, false);
+
+          const pubPosts = data.public_posts || [];
+          document.getElementById('pub-posts-list').innerHTML = pubPosts.length
+            ? pubPosts.map(p => `<a href="community-forum.html" class="activity-item-card" style="text-decoration:none; color:inherit;"><strong>${escapeHtml(p.title)}</strong><div style="font-size:0.78rem; color:var(--color-text-muted);">❤️ ${p.likes_count || 0} • ${formatDate(p.created_at)}</div></a>`).join('')
+            : '<div style="color:var(--color-text-muted); font-size:0.86rem;">No public forum posts yet.</div>';
+
+          const pubEvs = data.public_events || [];
+          document.getElementById('pub-events-list').innerHTML = pubEvs.length
+            ? pubEvs.map(e => `<a href="events.html" class="activity-item-card" style="text-decoration:none; color:inherit;"><strong>${escapeHtml(e.title)}</strong><div style="font-size:0.78rem; color:var(--color-text-muted);">📅 ${formatDate(e.event_date)} • 📍 ${escapeHtml(e.location)}</div></a>`).join('')
+            : '<div style="color:var(--color-text-muted); font-size:0.86rem;">No public events hosted yet.</div>';
+        } catch (err) {
+          showStatusBanner('⚠️ ' + err.message, true);
+        }
+      }
+    }
+
+    function renderAllActivityTabs() {
+      const posts = currentActivity.forum_posts || [];
+      const comments = currentActivity.forum_comments || [];
+      const evCreated = currentActivity.events_created || [];
+      const evReg = currentActivity.events_registered || [];
+
+      document.getElementById('cnt-posts').textContent = posts.length;
+      document.getElementById('cnt-comments').textContent = comments.length;
+      document.getElementById('cnt-ev-created').textContent = evCreated.length;
+      document.getElementById('cnt-ev-reg').textContent = evReg.length;
+
+      // Tab A: My Forum Posts
+      const postsEl = document.getElementById('act-posts');
+      postsEl.innerHTML = posts.length ? posts.map(p => `
+        <div class="activity-item-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+            <span class="badge" style="font-size:0.72rem;">${escapeHtml((p.category || 'general').toUpperCase())} • PUBLISHED</span>
+            <span style="font-size:0.78rem; color:var(--color-text-muted);">${formatDate(p.created_at)}</span>
+          </div>
+          <h4 style="margin:0.15rem 0;">${escapeHtml(p.title)}</h4>
+          <p style="margin:0; font-size:0.88rem; color:var(--color-text-muted);">${escapeHtml((p.content || '').slice(0, 180))}${(p.content || '').length > 180 ? '...' : ''}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.35rem; flex-wrap:wrap; gap:0.5rem;">
+            <div style="font-size:0.8rem; color:var(--color-text-muted);">❤️ ${p.likes_count || 0} Likes • 💬 ${p.comments_count || 0} Comments</div>
+            <div style="display:flex; gap:0.4rem;">
+              <a href="community-forum.html" class="btn btn-secondary" style="padding:0.25rem 0.65rem; font-size:0.78rem;">Open Forum</a>
+              <button class="btn btn-secondary btn-edit-my-post" data-id="${p.id}" style="padding:0.25rem 0.65rem; font-size:0.78rem;">✏️ Edit</button>
+              <button class="btn btn-secondary btn-del-my-post" data-id="${p.id}" style="padding:0.25rem 0.65rem; font-size:0.78rem; color:#C62828;">🗑️ Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('') : '<div class="card" style="text-align:center; color:var(--color-text-muted);">You haven\'t created any forum posts yet. <a href="community-forum.html">Start a discussion →</a></div>';
+
+      // Tab B: My Comments & Replies
+      const commentsEl = document.getElementById('act-comments');
+      commentsEl.innerHTML = comments.length ? comments.map(c => `
+        <div class="activity-item-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+            <span class="badge" style="font-size:0.72rem;">${c.is_reply ? '↩️ REPLY' : '💬 COMMENT'}</span>
+            <span style="font-size:0.78rem; color:var(--color-text-muted);">${formatDate(c.created_at)}</span>
+          </div>
+          <div style="font-size:0.82rem; color:var(--color-text-muted);">On discussion: <a href="community-forum.html" style="font-weight:700; color:var(--color-primary-dark);">${escapeHtml(c.post_title)}</a></div>
+          <p style="margin:0.15rem 0; font-size:0.9rem;">${escapeHtml(c.content)}</p>
+          <div style="display:flex; justify-content:flex-end; gap:0.4rem;">
+            <button class="btn btn-secondary btn-edit-my-comment" data-id="${c.id}" style="padding:0.25rem 0.65rem; font-size:0.78rem;">✏️ Edit</button>
+            <button class="btn btn-secondary btn-del-my-comment" data-id="${c.id}" style="padding:0.25rem 0.65rem; font-size:0.78rem; color:#C62828;">🗑️ Delete</button>
+          </div>
+        </div>
+      `).join('') : '<div class="card" style="text-align:center; color:var(--color-text-muted);">You haven\'t written any comments or replies yet.</div>';
+
+      // Tab C: Events I Created
+      const evCreatedEl = document.getElementById('act-ev-created');
+      evCreatedEl.innerHTML = evCreated.length ? evCreated.map(ev => `
+        <div class="activity-item-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+            <span class="badge" style="font-size:0.72rem;">${escapeHtml((ev.lifecycle_status || 'upcoming').toUpperCase())}</span>
+            <span style="font-size:0.8rem; font-weight:700; color:var(--color-primary);">👥 ${ev.registered_count || 0}${ev.capacity ? ' / ' + ev.capacity : ''} Participants</span>
+          </div>
+          <h4 style="margin:0.15rem 0;">${escapeHtml(ev.title)}</h4>
+          <div style="font-size:0.82rem; color:var(--color-text-muted);">
+            📅 Start: ${formatDate(ev.event_date)} ${ev.end_date ? '• End: ' + formatDate(ev.end_date) : ''} ${ev.registration_deadline ? '• Deadline: ' + formatDate(ev.registration_deadline) : ''}
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.25rem;">
+            <a href="events.html" class="btn btn-primary" style="padding:0.3rem 0.85rem; font-size:0.8rem;">Manage on Events Page →</a>
+          </div>
+        </div>
+      `).join('') : '<div class="card" style="text-align:center; color:var(--color-text-muted);">You haven\'t created any events yet. <a href="events.html">Host an event →</a></div>';
+
+      // Tab D: Events I Registered For
+      const evRegEl = document.getElementById('act-ev-registered');
+      evRegEl.innerHTML = evReg.length ? evReg.map(r => `
+        <div class="activity-item-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+            <span class="badge" style="font-size:0.72rem;">${r.registration_status === 'registered' ? '✅ REGISTERED' : '❌ CANCELLED'}</span>
+            <span style="font-size:0.78rem; color:var(--color-text-muted);">Registered: ${formatDate(r.registered_at)}</span>
+          </div>
+          <h4 style="margin:0.15rem 0;">${escapeHtml(r.event_title)}</h4>
+          <div style="font-size:0.82rem; color:var(--color-text-muted);">
+            📅 ${formatDate(r.event_date)} • 📍 ${escapeHtml(r.location)}
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.25rem;">
+            <a href="events.html" class="btn btn-secondary" style="padding:0.28rem 0.7rem; font-size:0.78rem;">View Event</a>
+            ${r.can_cancel ? `<button class="btn btn-secondary btn-cancel-my-reg" data-id="${r.event_id}" data-title="${escapeHtml(r.event_title)}" style="padding:0.28rem 0.7rem; font-size:0.78rem; color:#C62828;">Cancel Registration</button>` : ''}
+          </div>
+        </div>
+      `).join('') : '<div class="card" style="text-align:center; color:var(--color-text-muted);">You haven\'t registered for any events yet. <a href="events.html">Browse upcoming events →</a></div>';
+
+      bindActivityButtons();
+    }
+
+    function bindActivityButtons() {
+      document.querySelectorAll('.btn-edit-my-post').forEach(b => {
+        b.addEventListener('click', () => {
+          const p = (currentActivity.forum_posts || []).find(x => x.id === b.getAttribute('data-id'));
+          if (!p) return;
+          document.getElementById('ea-title-heading').textContent = 'Edit My Forum Post';
+          document.getElementById('ea-type').value = 'post';
+          document.getElementById('ea-id').value = p.id;
+          document.getElementById('ea-post-title-wrap').style.display = 'block';
+          document.getElementById('ea-post-title').value = p.title || '';
+          document.getElementById('ea-content').value = p.content || '';
+          document.getElementById('modal-edit-activity').style.display = 'flex';
+        });
+      });
+
+      document.querySelectorAll('.btn-del-my-post').forEach(b => {
+        b.addEventListener('click', async () => {
+          if (!confirm('Delete this forum post permanently?')) return;
+          const res = await fetch(`${API_BASE}/forum/posts/${b.getAttribute('data-id')}`, { method: 'DELETE', headers: getAuthHeaders() });
+          if (res.ok) loadPage(); else alert('Failed to delete post.');
+        });
+      });
+
+      document.querySelectorAll('.btn-edit-my-comment').forEach(b => {
+        b.addEventListener('click', () => {
+          const c = (currentActivity.forum_comments || []).find(x => x.id === b.getAttribute('data-id'));
+          if (!c) return;
+          document.getElementById('ea-title-heading').textContent = 'Edit My Comment / Reply';
+          document.getElementById('ea-type').value = 'comment';
+          document.getElementById('ea-id').value = c.id;
+          document.getElementById('ea-post-title-wrap').style.display = 'none';
+          document.getElementById('ea-content').value = c.content || '';
+          document.getElementById('modal-edit-activity').style.display = 'flex';
+        });
+      });
+
+      document.querySelectorAll('.btn-del-my-comment').forEach(b => {
+        b.addEventListener('click', async () => {
+          if (!confirm('Delete this comment permanently?')) return;
+          const res = await fetch(`${API_BASE}/forum/comments/${b.getAttribute('data-id')}`, { method: 'DELETE', headers: getAuthHeaders() });
+          if (res.ok) loadPage(); else alert('Failed to delete comment.');
+        });
+      });
+
+      document.querySelectorAll('.btn-cancel-my-reg').forEach(b => {
+        b.addEventListener('click', async () => {
+          if (!confirm(`Cancel your registration for "${b.getAttribute('data-title')}"?`)) return;
+          const res = await fetch(`${API_BASE}/events/${b.getAttribute('data-id')}/register`, { method: 'DELETE', headers: getAuthHeaders() });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) loadPage(); else alert('⚠️ ' + (data.detail || 'Could not cancel registration.'));
+        });
+      });
+    }
+
+    // Activity Tab Switching
+    document.querySelectorAll('.activity-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.activity-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.activity-tab-panel').forEach(p => p.style.display = 'none');
+        tab.classList.add('active');
+        const target = document.getElementById(tab.getAttribute('data-tab'));
+        if (target) target.style.display = 'flex';
+      });
+    });
+
+    // Avatar Upload & Remove
+    document.getElementById('btn-upload-avatar').addEventListener('click', () => {
+      document.getElementById('avatar-file-input').click();
+    });
+
+    document.getElementById('avatar-file-input').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const msg = document.getElementById('avatar-upload-msg');
+      const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowed.includes(file.type)) {
+        msg.textContent = '❌ Only JPG, PNG, or WebP allowed.';
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        msg.textContent = '❌ File exceeds 2 MB limit.';
+        return;
+      }
+
+      msg.textContent = '⏳ Uploading...';
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const res = await fetch(`${API_BASE}/profiles/me/avatar`, {
+          method: 'POST',
+          headers: getAuthHeaders(false),
+          body: fd
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'Upload failed.');
+        msg.textContent = '✅ Photo updated!';
+        e.target.value = '';
+        await loadPage();
+      } catch (err) {
+        msg.textContent = '❌ ' + err.message;
+      }
+    });
+
+    document.getElementById('btn-remove-avatar').addEventListener('click', async () => {
+      if (!confirm('Remove your profile picture and restore the default avatar?')) return;
+      const res = await fetch(`${API_BASE}/profiles/me/avatar`, { method: 'DELETE', headers: getAuthHeaders() });
+      if (res.ok) loadPage(); else alert('Failed to remove photo.');
+    });
+
+    // Edit Profile Modal
+    document.getElementById('btn-open-edit-profile').addEventListener('click', () => {
+      if (!currentProfile) return;
+      const p = currentProfile;
+      const soc = p.social_links || {};
+      const priv = p.privacy_settings || {};
+      document.getElementById('ep-name').value = p.full_name || '';
+      document.getElementById('ep-email').value = p.email || '';
+      document.getElementById('ep-nationality').value = p.nationality || '';
+      document.getElementById('ep-university').value = p.university || '';
+      document.getElementById('ep-department').value = p.department || '';
+      document.getElementById('ep-year').value = p.academic_year || '';
+      document.getElementById('ep-languages').value = Array.isArray(p.languages) ? p.languages.join(', ') : '';
+      document.getElementById('ep-bio').value = p.bio || '';
+      document.getElementById('ep-social-fb').value = soc.facebook || '';
+      document.getElementById('ep-social-ig').value = soc.instagram || '';
+      document.getElementById('ep-social-li').value = soc.linkedin || '';
+      document.getElementById('ep-social-gh').value = soc.github || soc.website || '';
+      document.getElementById('ep-priv-uni').checked = priv.show_university !== false;
+      document.getElementById('ep-priv-nat').checked = priv.show_nationality !== false;
+      document.getElementById('ep-priv-bio').checked = priv.show_bio !== false;
+      document.getElementById('ep-priv-soc').checked = priv.show_social_links !== false;
+      document.getElementById('ep-alert').style.display = 'none';
+      document.getElementById('modal-edit-profile').style.display = 'flex';
+    });
+
+    document.getElementById('btn-close-edit-profile').addEventListener('click', () => document.getElementById('modal-edit-profile').style.display = 'none');
+    document.getElementById('btn-cancel-edit-profile').addEventListener('click', () => document.getElementById('modal-edit-profile').style.display = 'none');
+
+    document.getElementById('form-edit-profile').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save-profile');
+      const alertBox = document.getElementById('ep-alert');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      alertBox.style.display = 'none';
+
+      const langsRaw = document.getElementById('ep-languages').value;
+      const languages = langsRaw.split(',').map(s => s.trim()).filter(Boolean);
+
+      const payload = {
+        full_name: document.getElementById('ep-name').value.trim(),
+        nationality: document.getElementById('ep-nationality').value.trim(),
+        university: document.getElementById('ep-university').value.trim(),
+        department: document.getElementById('ep-department').value.trim(),
+        academic_year: document.getElementById('ep-year').value,
+        bio: document.getElementById('ep-bio').value.trim(),
+        languages,
+        social_links: {
+          facebook: document.getElementById('ep-social-fb').value.trim(),
+          instagram: document.getElementById('ep-social-ig').value.trim(),
+          linkedin: document.getElementById('ep-social-li').value.trim(),
+          github: document.getElementById('ep-social-gh').value.trim()
+        },
+        privacy_settings: {
+          show_university: document.getElementById('ep-priv-uni').checked,
+          show_nationality: document.getElementById('ep-priv-nat').checked,
+          show_bio: document.getElementById('ep-priv-bio').checked,
+          show_social_links: document.getElementById('ep-priv-soc').checked
+        }
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/profiles/me`, {
+          method: 'PUT',
+          headers: getAuthHeaders(),
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'Update failed.');
+        document.getElementById('modal-edit-profile').style.display = 'none';
+        if (window.authManager) await window.authManager.fetchProfile();
+        await loadPage();
+      } catch (err) {
+        alertBox.textContent = '⚠️ ' + err.message;
+        alertBox.style.display = 'block';
+        alertBox.style.background = 'var(--color-warning-bg)';
+        alertBox.style.color = 'var(--color-warning-text)';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Profile';
+      }
+    });
+
+    // Edit Own Post / Comment Modal
+    document.getElementById('btn-close-edit-act').addEventListener('click', () => document.getElementById('modal-edit-activity').style.display = 'none');
+    document.getElementById('btn-cancel-edit-act').addEventListener('click', () => document.getElementById('modal-edit-activity').style.display = 'none');
+    document.getElementById('form-edit-activity').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const type = document.getElementById('ea-type').value;
+      const id = document.getElementById('ea-id').value;
+      const content = document.getElementById('ea-content').value.trim();
+      const url = type === 'post' ? `${API_BASE}/forum/posts/${id}` : `${API_BASE}/forum/comments/${id}`;
+      const body = type === 'post'
+        ? { title: document.getElementById('ea-post-title').value.trim(), content }
+        : { content };
+
+      const res = await fetch(url, { method: 'PUT', headers: getAuthHeaders(), body: JSON.stringify(body) });
+      if (res.ok) {
+        document.getElementById('modal-edit-activity').style.display = 'none';
+        loadPage();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        alert('⚠️ ' + (d.detail || 'Update failed.'));
+      }
+    });
+
+    // Auth Guard buttons
+    document.getElementById('btn-profile-signin').addEventListener('click', () => {
+      if (window.authManager) window.authManager.openModal({ defaultTab: 'login', onSuccess: loadPage });
+    });
+    document.getElementById('btn-profile-register').addEventListener('click', () => {
+      if (window.authManager) window.authManager.openModal({ defaultTab: 'register', onSuccess: loadPage });
+    });
+
+    window.addEventListener('mingalarmate:auth-changed', loadPage);
+    document.addEventListener('DOMContentLoaded', () => setTimeout(loadPage, 120));
+  </script>
+</body>
+</html>

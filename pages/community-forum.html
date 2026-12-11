@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MingalarMate Community Forum: Connect with Myanmar and international students in Taiwan, ask questions, share tips, and build friendships.">
+  <title>Community Forum — MingalarMate</title>
+  <link rel="stylesheet" href="../assets/css/style.css?v=2.2">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg">
+  <style>
+    .popular-strip {
+      background: linear-gradient(135deg, #FFF8F2 0%, #FFF 100%);
+      border: 1px solid #F0D9C8;
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+    .popular-card {
+      background: #FFF;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .popular-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--color-primary);
+    }
+    .sort-btn {
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+      background: #FFF;
+      color: var(--color-text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sort-btn.active {
+      background: var(--color-primary);
+      color: #FFF;
+      border-color: var(--color-primary);
+    }
+    .comment-item {
+      padding: 0.65rem 0.85rem;
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+    }
+    .reply-thread {
+      margin-top: 0.5rem;
+      margin-left: 1.4rem;
+      padding-left: 0.85rem;
+      border-left: 2px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .reply-item {
+      padding: 0.5rem 0.75rem;
+      background: #FFFFFF;
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+    }
+    .btn-like-post {
+      background: none;
+      border: 1px solid var(--color-border);
+      border-radius: 9999px;
+      padding: 0.2rem 0.65rem;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--color-text);
+      transition: all 0.15s;
+    }
+    .btn-like-post.liked {
+      background: #FFF0EC;
+      border-color: var(--color-primary);
+      color: var(--color-primary-dark);
+    }
+  </style>
+</head>
+<body>
+  <!-- Accessible skip link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Shared Site Header -->
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="../index.html" class="site-brand" aria-label="MingalarMate Home">
+        <img src="../assets/images/logo.svg" alt="" class="brand-icon" width="36" height="36">
+        <span class="brand-text">
+          <span class="brand-title">MingalarMate</span>
+          <span class="brand-subtitle">Student Community</span>
+        </span>
+      </a>
+
+      <!-- Mobile Navigation Hamburger Button -->
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-icon"></span>
+      </button>
+
+      <!-- Primary Navigation -->
+      <nav id="primary-navigation" class="site-nav" aria-label="Main menu">
+        <ul class="nav-list">
+          <li><a href="../index.html" class="nav-link" data-i18n="nav.home">Home</a></li>
+          <li><a href="study-in-taiwan.html" class="nav-link" data-i18n="nav.study">Study</a></li>
+          <li><a href="living-in-taiwan.html" class="nav-link" data-i18n="nav.living">Living</a></li>
+          <li><a href="part-time-jobs.html" class="nav-link" data-i18n="nav.jobs">Jobs</a></li>
+          <li><a href="about.html" class="nav-link" data-i18n="nav.about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="main-content" class="main-content">
+
+    <!-- Page Header Banner -->
+    <header class="page-banner">
+      <div class="container page-banner-content">
+        <span class="badge" data-i18n="forum.badge">Student Exchange</span>
+        <h1 class="page-title" data-i18n="forum.title">MingalarMate Community Forum</h1>
+        <p class="page-lead">
+          Ask questions, share experiences, find study partners, and help fellow Myanmar and international students navigate life in Taiwan.
+        </p>
+        <div class="page-meta">
+          <span>🤝 Peer-to-peer support & experience sharing</span>
+          <span>•</span>
+          <span>Languages: English, မြန်မာ, 繁體中文</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container section">
+
+      <!-- =================================================================== -->
+      <!-- POPULAR POSTS SECTION (Ranked by actual likes_count DESC)           -->
+      <!-- =================================================================== -->
+      <section id="popular-posts-section" class="popular-strip" aria-label="Popular Posts">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <h2 style="font-size: 1.25rem; margin: 0; color: var(--color-primary-dark);">🔥 <span data-i18n="forum.popularHeading">Popular Posts</span></h2>
+            <p style="margin: 0.15rem 0 0 0; font-size: 0.82rem; color: var(--color-text-muted);">
+              Most liked community discussions ranked by fellow students.
+            </p>
+          </div>
+          <span class="badge badge-accent" style="font-size: 0.72rem;" data-i18n="forum.rankedByLikes">Ranked by Likes</span>
+        </div>
+
+        <div id="popular-posts-grid" class="grid-3" style="gap: var(--space-md);">
+          <div style="grid-column: 1 / -1; text-align: center; color: var(--color-text-muted); font-size: 0.88rem; padding: 0.75rem;" data-i18n="forum.loadingPosts">
+            Loading popular discussions...
+          </div>
+        </div>
+      </section>
+
+      <!-- Action, Category Filter & Sort Bar -->
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem; margin-bottom: var(--space-xl); background: var(--color-surface); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+        <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;" id="forum-filter-pills">
+          <button class="cat-pill active" data-cat="all" data-i18n="forum.catAll" style="padding: 0.35rem 0.85rem; border-radius: var(--radius-pill); border: 1px solid var(--color-primary); background: var(--color-primary); color: #FFF; font-weight: 600; cursor: pointer; font-size: 0.84rem;">All Topics</button>
+          <button class="cat-pill" data-cat="academics" style="padding: 0.35rem 0.85rem; border-radius: var(--radius-pill); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); cursor: pointer; font-size: 0.84rem;">🎓 <span data-i18n="forum.catAcademics">Academics</span></button>
+          <button class="cat-pill" data-cat="life" style="padding: 0.35rem 0.85rem; border-radius: var(--radius-pill); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); cursor: pointer; font-size: 0.84rem;">🍜 <span data-i18n="forum.catLife">Living &amp; Food</span></button>
+          <button class="cat-pill" data-cat="jobs" style="padding: 0.35rem 0.85rem; border-radius: var(--radius-pill); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); cursor: pointer; font-size: 0.84rem;">💼 <span data-i18n="forum.catJobs">Part-time Jobs</span></button>
+          <button class="cat-pill" data-cat="general" style="padding: 0.35rem 0.85rem; border-radius: var(--radius-pill); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); cursor: pointer; font-size: 0.84rem;">💬 <span data-i18n="forum.catGeneral">General</span></button>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <div style="display: flex; gap: 0.3rem;" role="group" aria-label="Sort discussions">
+            <button id="btn-sort-latest" class="sort-btn active" data-sort="latest">🕒 <span data-i18n="forum.sortLatest">Latest Posts</span></button>
+            <button id="btn-sort-popular" class="sort-btn" data-sort="popular">🔥 <span data-i18n="forum.sortPopular">Most Popular</span></button>
+          </div>
+
+          <button id="btn-open-create-post" class="btn btn-primary" style="padding: 0.45rem 1.1rem; font-size: 0.88rem;">
+            ✍️ <span data-i18n="forum.createPost">Create Post</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Forum Feed Container -->
+      <div id="forum-posts-container" style="display: flex; flex-direction: column; gap: var(--space-md);">
+        <div style="text-align: center; padding: 2rem; color: var(--color-text-muted);">Loading community discussions...</div>
+      </div>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: Create New Post (Authenticated Users Only)                   -->
+    <!-- ===================================================================== -->
+    <div id="create-post-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px); padding: 1rem;">
+      <div class="card" style="width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: #FFF; position: relative; padding: var(--space-xl); border-radius: var(--radius-lg);">
+        <button id="btn-close-post-modal" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--color-text-muted);">&times;</button>
+        <h3 style="margin-bottom: var(--space-md); color: var(--color-primary-dark);">Start a New Discussion</h3>
+
+        <form id="form-create-post">
+          <div style="margin-bottom: var(--space-sm);">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.25rem;">Category</label>
+            <select id="new-post-category" style="width: 100%; padding: 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit; background: #FFF;">
+              <option value="academics">🎓 Academics & Scholarships</option>
+              <option value="life">🍜 Daily Living & Housing</option>
+              <option value="jobs">💼 Part-time Work & Permits</option>
+              <option value="general" selected>💬 General Student Chat</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom: var(--space-sm);">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.25rem;">Your Display Name</label>
+            <input type="text" id="new-post-author" placeholder="e.g. Su Mon (NCNU)" style="width: 100%; padding: 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;">
+          </div>
+
+          <div style="margin-bottom: var(--space-sm);">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.25rem;">Discussion Title *</label>
+            <input type="text" id="new-post-title" required placeholder="What would you like to ask or share?" style="width: 100%; padding: 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;">
+          </div>
+
+          <div style="margin-bottom: var(--space-lg);">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.25rem;">Details & Questions *</label>
+            <textarea id="new-post-content" required rows="5" placeholder="Share your experience or describe what you need help with..." style="width: 100%; padding: 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit; resize: vertical;"></textarea>
+          </div>
+
+          <div id="create-post-alert" style="display: none; padding: 0.55rem 0.75rem; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: var(--space-sm);"></div>
+
+          <button type="submit" id="btn-submit-create-post" class="btn btn-primary" style="width: 100%;">Publish Discussion Post</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: Post Detail & Threaded Comments / Replies                    -->
+    <!-- ===================================================================== -->
+    <div id="post-detail-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px); padding: 1rem;">
+      <div class="card" style="width: 100%; max-width: 700px; max-height: 88vh; background: #FFF; position: relative; padding: var(--space-xl); overflow-y: auto; border-radius: var(--radius-lg);">
+        <button id="btn-close-detail-modal" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--color-text-muted);">&times;</button>
+        <span id="detail-category-badge" class="badge" style="margin-bottom: var(--space-xs);">Category</span>
+        <h2 id="detail-title" style="margin-top: 0.25rem; margin-bottom: 0.5rem;">Discussion Title</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.84rem; color: var(--color-text-muted); margin-bottom: var(--space-md);">
+          <div>Posted by <strong id="detail-author">Author</strong> • <span id="detail-date">Recently</span></div>
+          <button id="detail-like-btn" class="btn-like-post">🤍 0</button>
+        </div>
+        <div id="detail-content" style="line-height: 1.65; font-size: 0.95rem; margin-bottom: var(--space-lg); border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-lg); white-space: pre-wrap;"></div>
+
+        <!-- Replies Section -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md);">
+          <h4 style="margin: 0;">💬 Comments & Replies (<span id="detail-comment-count">0</span>)</h4>
+        </div>
+
+        <div id="detail-comments-list" style="display: flex; flex-direction: column; gap: var(--space-sm); margin-bottom: var(--space-lg);">
+          <div style="color: var(--color-text-muted); font-size: 0.85rem;">Loading comments...</div>
+        </div>
+
+        <!-- Guest Auth Notice for Comments -->
+        <div id="guest-comment-notice" style="display: none; padding: 0.85rem 1rem; background: var(--color-surface-subtle); border: 1px dashed var(--color-border); border-radius: var(--radius-sm); text-align: center; margin-bottom: var(--space-sm);">
+          <p id="guest-comment-msg" style="margin: 0 0 0.65rem 0; font-size: 0.88rem; color: var(--color-text);"></p>
+          <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+            <button type="button" id="btn-comment-signin" class="btn btn-primary" style="padding: 0.4rem 1rem; font-size: 0.85rem;">Sign In</button>
+            <button type="button" id="btn-comment-register" class="btn btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.85rem;">Register</button>
+          </div>
+        </div>
+
+        <div id="comment-alert" style="display: none; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: var(--space-sm);"></div>
+
+        <!-- Add Top-Level Comment Form -->
+        <form id="form-add-comment" style="display: flex; gap: 0.5rem;">
+          <input type="text" id="comment-input" required placeholder="Write a supportive comment..." style="flex: 1; padding: 0.6rem 0.85rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit;">
+          <button type="submit" id="btn-submit-comment" class="btn btn-primary" style="padding: 0.6rem 1.1rem;">Comment</button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Shared Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3>
+            <img src="../assets/images/logo.svg" alt="" width="24" height="24" style="filter: brightness(1.2);">
+            MingalarMate
+          </h3>
+          <p class="footer-desc">
+            A welcoming student guide dedicated to helping Myanmar and international students thrive during their academic journey and everyday life in Taiwan.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading" data-i18n="footer.guidesHeading">Website Guides</h4>
+          <ul class="footer-links">
+            <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+            <li><a href="information-center.html" data-i18n="sidebar.infoCenter">Information Center</a></li>
+            <li><a href="community-forum.html" data-i18n="sidebar.forum">Community Forum</a></li>
+            <li><a href="events.html" data-i18n="sidebar.events">Campus Events</a></li>
+            <li><a href="study-in-taiwan.html" data-i18n="home.cardStudyTitle">Study in Taiwan</a></li>
+            <li><a href="living-in-taiwan.html" data-i18n="home.cardLivingTitle">Living in Taiwan</a></li>
+            <li><a href="part-time-jobs.html" data-i18n="home.cardJobsTitle">Part-time Jobs</a></li>
+            <li><a href="about.html" data-i18n="home.cardAboutTitle">About MingalarMate</a></li>
+            <li><a href="admin.html" data-i18n="sidebar.adminDashboard">Admin Console</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading" data-i18n="footer.portalsHeading">Official Portals</h4>
+          <ul class="footer-links">
+            <li><a href="https://www.studyintaiwan.org" target="_blank" rel="noopener noreferrer">Study in Taiwan ↗</a></li>
+            <li><a href="https://english.moe.gov.tw" target="_blank" rel="noopener noreferrer">Ministry of Education (MOE) ↗</a></li>
+            <li><a href="https://www.immigration.gov.tw" target="_blank" rel="noopener noreferrer">National Immigration Agency (NIA) ↗</a></li>
+            <li><a href="https://ezwp.wda.gov.tw" target="_blank" rel="noopener noreferrer">EZ Work Taiwan (Work Permits) ↗</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          &copy; <span id="current-year">2026</span> MingalarMate. Independent Student Information Project.
+        </div>
+        <div class="footer-disclaimer">
+          Information provided for educational orientation only. Not legal, immigration, or professional advice. Last reviewed: November 2026.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../assets/js/i18n.js?v=2.3"></script>
+  <script src="../assets/js/main.js?v=2.3"></script>
+  <script src="../assets/js/auth.js?v=2.3"></script>
+  <script src="../assets/js/chat.js?v=2.3"></script>
+
+  <!-- Forum Controller Script -->
+  <script>
+    const API_BASE = window.MINGALARMATE_API_URL || '';
+
+    let currentPosts = [];
+    let popularPosts = [];
+    let selectedCat = 'all';
+    let currentSort = new URLSearchParams(window.location.search).get('sort') === 'popular' ? 'popular' : 'latest';
+    let activePostId = null;
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTaipeiDateTime(isoStr) {
+      if (!isoStr) return '';
+      try {
+        const dt = new Date(isoStr);
+        if (isNaN(dt.getTime())) return isoStr;
+        return new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Taipei',
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(dt);
+      } catch (e) {
+        return isoStr;
+      }
+    }
+
+    function getAuthHeaders() {
+      const headers = { 'Content-Type': 'application/json' };
+      const token = window.authManager ? window.authManager.getAccessToken() : null;
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      return headers;
+    }
+
+    // =========================================================================
+    // 1. Load Popular Posts & Main Forum Feed (Real Database Data)
+    // =========================================================================
+    async function loadPopularPosts() {
+      const grid = document.getElementById('popular-posts-grid');
+      try {
+        const res = await fetch(`${API_BASE}/forum/posts/popular?limit=3`, {
+          headers: getAuthHeaders()
+        });
+        if (!res.ok) throw new Error('Unable to load popular posts');
+        popularPosts = await res.json();
+
+        if (!popularPosts || popularPosts.length === 0) {
+          grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: var(--color-text-muted); font-size: 0.85rem;">No popular posts yet. Be the first to start a discussion!</div>';
+          return;
+        }
+
+        grid.innerHTML = popularPosts.map((p, idx) => `
+          <div class="popular-card" data-id="${p.id}">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="badge" style="font-size: 0.7rem; background: #FFF0EC; color: var(--color-primary-dark);">#${idx + 1} • ${escapeHtml((p.category || 'general').toUpperCase())}</span>
+              <span style="font-size: 0.8rem; font-weight: 700; color: var(--color-primary);">❤️ ${p.likes_count || 0}</span>
+            </div>
+            <h3 style="font-size: 0.96rem; margin: 0.15rem 0; line-height: 1.35;">${escapeHtml(p.title)}</h3>
+            <div style="margin-top: auto; display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--color-text-muted); padding-top: 0.35rem;">
+              <span>👤 ${escapeHtml(p.author_name || 'Student')}</span>
+              <span>💬 ${p.replies_count || 0} replies</span>
+            </div>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('.popular-card').forEach(card => {
+          card.addEventListener('click', () => openPostDetail(card.getAttribute('data-id')));
+        });
+      } catch (e) {
+        grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: var(--color-text-muted); font-size: 0.85rem;">Popular discussions will appear once forum posts are available in Supabase.</div>';
+      }
+    }
+
+    async function loadPosts() {
+      const container = document.getElementById('forum-posts-container');
+      const params = new URLSearchParams({ sort: currentSort });
+      if (selectedCat && selectedCat !== 'all') params.append('category', selectedCat);
+
+      try {
+        const res = await fetch(`${API_BASE}/forum/posts?${params.toString()}`, {
+          headers: getAuthHeaders()
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || 'Could not load forum discussions.');
+        }
+        currentPosts = await res.json();
+        renderPosts();
+      } catch (e) {
+        console.warn('Forum load error:', e.message);
+        container.innerHTML = `
+          <div style="text-align: center; padding: 2.5rem; background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: var(--radius-md); color: var(--color-text-muted);">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">💬</div>
+            <div style="font-weight: 700; color: var(--color-text); margin-bottom: 0.35rem;">Unable to load live discussions</div>
+            <div style="font-size: 0.86rem;">${escapeHtml(e.message)}</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderPosts() {
+      const container = document.getElementById('forum-posts-container');
+      if (!currentPosts || currentPosts.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding: 2.5rem; color: var(--color-text-muted);">No posts found in this category. Be the first to start a conversation!</div>';
+        return;
+      }
+
+      container.innerHTML = currentPosts.map(p => {
+        const likedClass = p.liked_by_me ? 'liked' : '';
+        const heartIcon = p.liked_by_me ? '❤️' : '🤍';
+        const snippet = (p.content || '').length > 180 ? p.content.substring(0, 180) + '...' : (p.content || '');
+        return `
+          <article class="forum-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem;">
+              <span class="badge" style="font-size: 0.72rem;">${escapeHtml((p.category || 'general').toUpperCase())}</span>
+              <span style="font-size: 0.76rem; color: var(--color-text-muted);">${formatTaipeiDateTime(p.created_at)}</span>
+            </div>
+            <h3 style="font-size: 1.15rem; margin: 0.25rem 0; cursor: pointer;" class="post-title-link" data-id="${p.id}">${escapeHtml(p.title)}</h3>
+            <p style="font-size: 0.92rem; color: var(--color-text-muted); margin: 0; line-height: 1.5;">${escapeHtml(snippet)}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem; font-size: 0.82rem; color: var(--color-text-light); flex-wrap: wrap; gap: 0.5rem;">
+              <span>👤 ${escapeHtml(p.author_name || 'Student')}</span>
+              <div style="display: flex; gap: 0.85rem; align-items: center;">
+                <button class="btn-like-post ${likedClass}" data-id="${p.id}" title="${p.liked_by_me ? 'Unlike post' : 'Like post'}">${heartIcon} ${p.likes_count || 0}</button>
+                <button class="btn-view-post" data-id="${p.id}" style="background: none; border: none; cursor: pointer; color: var(--color-accent); font-weight: 600; font-size: 0.84rem;">💬 ${p.replies_count || 0} Comments</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.post-title-link, .btn-view-post').forEach(el => {
+        el.addEventListener('click', () => openPostDetail(el.getAttribute('data-id')));
+      });
+
+      document.querySelectorAll('.btn-like-post').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-id');
+          handleLikeClick(id);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 2. Authenticated Like / Unlike Toggle (Prevents Duplicate Likes)
+    // =========================================================================
+    async function handleLikeClick(postId) {
+      if (!window.authManager || !window.authManager.isAuthenticated()) {
+        if (window.authManager) {
+          window.authManager.requireAuth(() => toggleLikePost(postId));
+        }
+        return;
+      }
+      await toggleLikePost(postId);
+    }
+
+    async function toggleLikePost(postId) {
+      try {
+        const res = await fetch(`${API_BASE}/forum/posts/${postId}/like`, {
+          method: 'POST',
+          headers: getAuthHeaders()
+        });
+
+        if (res.status === 401) {
+          if (window.authManager) window.authManager.requireAuth(() => toggleLikePost(postId));
+          return;
+        }
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || 'Could not update like.');
+        }
+
+        const data = await res.json();
+        // Update post in local state
+        const target = currentPosts.find(p => p.id === postId);
+        if (target) {
+          target.likes_count = data.likes_count;
+          target.liked_by_me = data.liked;
+        }
+
+        // Update detail modal button if currently viewing this post
+        if (activePostId === postId) {
+          const detailBtn = document.getElementById('detail-like-btn');
+          if (detailBtn) {
+            detailBtn.textContent = `${data.liked ? '❤️' : '🤍'} ${data.likes_count}`;
+            detailBtn.classList.toggle('liked', !!data.liked);
+          }
+        }
+
+        // Re-load both popular strip and main feed so ranking stays accurate
+        await Promise.all([loadPopularPosts(), loadPosts()]);
+      } catch (err) {
+        alert('⚠️ ' + err.message);
+      }
+    }
+
+    // =========================================================================
+    // 3. Post Detail Modal & Threaded Comments / Replies Tree
+    // =========================================================================
+    async function openPostDetail(id) {
+      activePostId = id;
+      const commentsContainer = document.getElementById('detail-comments-list');
+      commentsContainer.innerHTML = '<div style="color: var(--color-text-muted); font-size: 0.85rem;">Loading all comments and replies...</div>';
+
+      // Show modal immediately with loading state
+      document.getElementById('post-detail-modal').style.display = 'flex';
+      updateCommentAuthUI();
+
+      try {
+        const res = await fetch(`${API_BASE}/forum/posts/${id}`, {
+          headers: getAuthHeaders()
+        });
+        if (!res.ok) throw new Error('Could not load discussion thread.');
+        const data = await res.json();
+
+        document.getElementById('detail-category-badge').textContent = (data.category || 'general').toUpperCase();
+        document.getElementById('detail-title').textContent = data.title || '';
+        document.getElementById('detail-author').textContent = data.author_name || 'Student';
+        document.getElementById('detail-date').textContent = formatTaipeiDateTime(data.created_at);
+        document.getElementById('detail-content').textContent = data.content || '';
+
+        const detailLikeBtn = document.getElementById('detail-like-btn');
+        detailLikeBtn.textContent = `${data.liked_by_me ? '❤️' : '🤍'} ${data.likes_count || 0}`;
+        detailLikeBtn.classList.toggle('liked', !!data.liked_by_me);
+        detailLikeBtn.onclick = () => handleLikeClick(id);
+
+        const comments = data.comments || [];
+        document.getElementById('detail-comment-count').textContent = comments.length;
+        renderThreadedComments(comments);
+
+        // Sync feed count
+        const feedPost = currentPosts.find(p => p.id === id);
+        if (feedPost && feedPost.replies_count !== comments.length) {
+          feedPost.replies_count = comments.length;
+          renderPosts();
+        }
+      } catch (e) {
+        commentsContainer.innerHTML = `<div style="color: #C62828; font-size: 0.85rem;">⚠️ ${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    function renderThreadedComments(comments) {
+      const container = document.getElementById('detail-comments-list');
+      if (!comments || comments.length === 0) {
+        container.innerHTML = '<div style="color: var(--color-text-muted); font-size: 0.85rem;">No comments yet. Be the first to share your thoughts!</div>';
+        return;
+      }
+
+      // Group comments by parent_comment_id
+      const byParent = new Map();
+      const validIds = new Set(comments.map(c => c.id));
+      comments.forEach(c => {
+        const pid = (c.parent_comment_id && validIds.has(c.parent_comment_id)) ? c.parent_comment_id : '__root__';
+        if (!byParent.has(pid)) byParent.set(pid, []);
+        byParent.get(pid).push(c);
+      });
+
+      function renderChildren(parentId) {
+        const kids = byParent.get(parentId) || [];
+        if (kids.length === 0) return '';
+        return `
+          <div class="reply-thread">
+            ${kids.map(r => `
+              <div class="reply-item">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 3px;">
+                  <strong>${escapeHtml(r.author_name || 'Student')}</strong>
+                  <span style="color: var(--color-text-muted); font-size: 0.74rem;">${formatTaipeiDateTime(r.created_at)}</span>
+                </div>
+                <div style="line-height: 1.5; white-space: pre-wrap;">${escapeHtml(r.content)}</div>
+                <div style="margin-top: 4px;">
+                  <button type="button" class="btn-reply-to-comment" data-parent-id="${r.id}" data-parent-author="${escapeHtml(r.author_name || 'Student')}" style="background: none; border: none; color: var(--color-primary); font-size: 0.76rem; font-weight: 600; cursor: pointer; padding: 0;">↩️ Reply</button>
+                </div>
+                <div class="inline-reply-slot" id="reply-slot-${r.id}"></div>
+                ${renderChildren(r.id)}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      const roots = byParent.get('__root__') || [];
+      container.innerHTML = roots.map(c => `
+        <div class="comment-item">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 4px;">
+            <strong>${escapeHtml(c.author_name || 'Student')}</strong>
+            <span style="color: var(--color-text-muted); font-size: 0.75rem;">${formatTaipeiDateTime(c.created_at)}</span>
+          </div>
+          <div style="line-height: 1.55; white-space: pre-wrap;">${escapeHtml(c.content)}</div>
+          <div style="margin-top: 6px;">
+            <button type="button" class="btn-reply-to-comment" data-parent-id="${c.id}" data-parent-author="${escapeHtml(c.author_name || 'Student')}" style="background: none; border: none; color: var(--color-primary); font-size: 0.78rem; font-weight: 600; cursor: pointer; padding: 0;">↩️ Reply</button>
+          </div>
+          <div class="inline-reply-slot" id="reply-slot-${c.id}"></div>
+          ${renderChildren(c.id)}
+        </div>
+      `).join('');
+
+      // Bind inline reply buttons (requires sign in for guests)
+      container.querySelectorAll('.btn-reply-to-comment').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parentId = btn.getAttribute('data-parent-id');
+          const parentAuthor = btn.getAttribute('data-parent-author');
+          if (window.authManager) {
+            window.authManager.requireAuth(() => openInlineReplyBox(parentId, parentAuthor));
+          }
+        });
+      });
+    }
+
+    function openInlineReplyBox(parentId, parentAuthor) {
+      // Close any other open inline reply forms
+      document.querySelectorAll('.inline-reply-slot').forEach(s => s.innerHTML = '');
+      const slot = document.getElementById(`reply-slot-${parentId}`);
+      if (!slot) return;
+
+      slot.innerHTML = `
+        <form class="inline-reply-form" style="display: flex; gap: 0.45rem; margin-top: 0.5rem;">
+          <input type="text" required placeholder="Reply to ${escapeHtml(parentAuthor)}..." style="flex: 1; padding: 0.45rem 0.65rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.84rem; font-family: inherit;">
+          <button type="submit" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Send</button>
+          <button type="button" class="btn btn-secondary btn-cancel-inline-reply" style="padding: 0.4rem 0.65rem; font-size: 0.8rem;">Cancel</button>
+        </form>
+      `;
+
+      const form = slot.querySelector('.inline-reply-form');
+      const input = form.querySelector('input');
+      input.focus();
+
+      slot.querySelector('.btn-cancel-inline-reply').addEventListener('click', () => {
+        slot.innerHTML = '';
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        await submitCommentToAPI(text, parentId);
+      });
+    }
+
+    async function submitCommentToAPI(text, parentCommentId = null) {
+      const alertBox = document.getElementById('comment-alert');
+      if (alertBox) alertBox.style.display = 'none';
+
+      if (!window.authManager || !window.authManager.isAuthenticated()) {
+        if (window.authManager) {
+          window.authManager.requireAuth(() => updateCommentAuthUI());
+        }
+        return false;
+      }
+
+      const prof = window.authManager.userProfile;
+      const user = window.authManager.getUser();
+      const author = (prof && prof.full_name) ||
+                     (user && user.user_metadata && user.user_metadata.full_name) ||
+                     (user && user.email ? user.email.split('@')[0] : 'Student');
+
+      try {
+        const res = await fetch(`${API_BASE}/forum/posts/${activePostId}/comments`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            content: text,
+            author_name: author,
+            parent_comment_id: parentCommentId
+          })
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          window.authManager.requireAuth(() => updateCommentAuthUI());
+          return false;
+        }
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || 'Failed to submit reply.');
+        }
+
+        // Reload full comment tree from database so everything is 100% consistent
+        await openPostDetail(activePostId);
+        await loadPopularPosts();
+        return true;
+      } catch (err) {
+        if (alertBox) {
+          alertBox.textContent = `⚠️ ${err.message}`;
+          alertBox.style.display = 'block';
+          alertBox.style.background = 'var(--color-warning-bg)';
+          alertBox.style.color = 'var(--color-warning-text)';
+        }
+        return false;
+      }
+    }
+
+    function updateCommentAuthUI() {
+      const isAuth = !!(window.authManager && window.authManager.isAuthenticated());
+      const form = document.getElementById('form-add-comment');
+      const notice = document.getElementById('guest-comment-notice');
+      const msgEl = document.getElementById('guest-comment-msg');
+      const alertBox = document.getElementById('comment-alert');
+      if (alertBox) alertBox.style.display = 'none';
+
+      if (isAuth) {
+        if (form) form.style.display = 'flex';
+        if (notice) notice.style.display = 'none';
+      } else {
+        if (form) form.style.display = 'none';
+        if (notice) {
+          notice.style.display = 'block';
+          if (msgEl && window.authManager) {
+            msgEl.textContent = window.authManager.getLocalizedAuthPrompt();
+          }
+        }
+      }
+    }
+
+    function openCreatePostModal() {
+      const alertBox = document.getElementById('create-post-alert');
+      if (alertBox) alertBox.style.display = 'none';
+
+      const authorInput = document.getElementById('new-post-author');
+      if (authorInput && !authorInput.value.trim() && window.authManager) {
+        const prof = window.authManager.userProfile;
+        const user = window.authManager.getUser();
+        const defaultName = (prof && prof.full_name) ||
+                            (user && user.user_metadata && user.user_metadata.full_name) ||
+                            (user && user.email ? user.email.split('@')[0] : '');
+        if (defaultName) authorInput.value = defaultName;
+      }
+
+      document.getElementById('create-post-modal').style.display = 'flex';
+    }
+
+    // Modal & Auth Event Bindings
+    document.getElementById('btn-open-create-post').addEventListener('click', () => {
+      if (window.authManager) window.authManager.requireAuth(openCreatePostModal);
+    });
+    document.getElementById('btn-close-post-modal').addEventListener('click', () => {
+      document.getElementById('create-post-modal').style.display = 'none';
+    });
+    document.getElementById('btn-close-detail-modal').addEventListener('click', () => {
+      document.getElementById('post-detail-modal').style.display = 'none';
+      activePostId = null;
+    });
+
+    document.getElementById('btn-comment-signin').addEventListener('click', () => {
+      if (window.authManager) {
+        window.authManager.requireAuth(() => {
+          updateCommentAuthUI();
+          const input = document.getElementById('comment-input');
+          if (input) input.focus();
+        }, null, 'login');
+      }
+    });
+
+    document.getElementById('btn-comment-register').addEventListener('click', () => {
+      if (window.authManager) {
+        window.authManager.requireAuth(() => {
+          updateCommentAuthUI();
+          const input = document.getElementById('comment-input');
+          if (input) input.focus();
+        }, null, 'register');
+      }
+    });
+
+    // Submit New Post (Authenticated Only)
+    document.getElementById('form-create-post').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('create-post-alert');
+      const submitBtn = document.getElementById('btn-submit-create-post');
+
+      if (!window.authManager || !window.authManager.isAuthenticated()) {
+        document.getElementById('create-post-modal').style.display = 'none';
+        if (window.authManager) window.authManager.requireAuth(openCreatePostModal);
+        return;
+      }
+
+      const title = document.getElementById('new-post-title').value.trim();
+      const content = document.getElementById('new-post-content').value.trim();
+      const category = document.getElementById('new-post-category').value;
+      const author = document.getElementById('new-post-author').value.trim();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Publishing...';
+      if (alertBox) alertBox.style.display = 'none';
+
+      try {
+        const res = await fetch(`${API_BASE}/forum/posts`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ title, content, category, author_name: author || undefined })
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          document.getElementById('create-post-modal').style.display = 'none';
+          window.authManager.requireAuth(openCreatePostModal);
+          return;
+        }
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'Failed to publish post.');
+
+        document.getElementById('create-post-modal').style.display = 'none';
+        document.getElementById('form-create-post').reset();
+        await Promise.all([loadPopularPosts(), loadPosts()]);
+      } catch (err) {
+        if (alertBox) {
+          alertBox.textContent = `⚠️ ${err.message}`;
+          alertBox.style.display = 'block';
+          alertBox.style.background = 'var(--color-warning-bg)';
+          alertBox.style.color = 'var(--color-warning-text)';
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Publish Discussion Post';
+      }
+    });
+
+    // Submit Top-Level Comment
+    document.getElementById('form-add-comment').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('comment-input');
+      const submitBtn = document.getElementById('btn-submit-comment');
+      const text = input.value.trim();
+      if (!text || !activePostId) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      const ok = await submitCommentToAPI(text, null);
+      if (ok) input.value = '';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Comment';
+    });
+
+    // Category Pills
+    document.querySelectorAll('#forum-filter-pills .cat-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#forum-filter-pills .cat-pill').forEach(p => {
+          p.style.background = 'var(--color-surface)';
+          p.style.color = 'var(--color-text)';
+          p.style.borderColor = 'var(--color-border)';
+          p.classList.remove('active');
+        });
+        pill.style.background = 'var(--color-primary)';
+        pill.style.color = '#FFF';
+        pill.style.borderColor = 'var(--color-primary)';
+        pill.classList.add('active');
+        selectedCat = pill.getAttribute('data-cat');
+        loadPosts();
+      });
+    });
+
+    // Sort Buttons (Latest Posts / Most Popular)
+    function updateSortUI() {
+      document.querySelectorAll('.sort-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-sort') === currentSort);
+      });
+    }
+
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentSort = btn.getAttribute('data-sort');
+        updateSortUI();
+        // Persist sort preference in URL query param so refresh preserves it
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort', currentSort);
+        window.history.replaceState({}, '', url.toString());
+        loadPosts();
+      });
+    });
+
+    window.addEventListener('mingalarmate:auth-changed', () => {
+      updateCommentAuthUI();
+      loadPopularPosts();
+      loadPosts();
+    });
+    window.addEventListener('mingalarmate:languageChanged', updateCommentAuthUI);
+
+    // Initial Load
+    document.addEventListener('DOMContentLoaded', () => {
+      updateSortUI();
+      setTimeout(() => {
+        loadPopularPosts();
+        loadPosts();
+      }, 100);
+    });
+  </script>
+</body>
+</html>
