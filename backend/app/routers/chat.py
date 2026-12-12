@@ -1,10 +1,13 @@
-from fastapi import APIRouter, HTTPException, Header
+from fastapi import APIRouter, HTTPException, Header, Request
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from app.services.supabase_client import get_supabase
 from app.services.rag_service import query_rag_assistant
+from app.services.rate_limiter import chat_rate_limiter
 
 router = APIRouter(prefix="/api/chat", tags=["AI Student Assistant"])
+
+MAX_CHAT_MESSAGE_LENGTH = 1000
 
 class ChatMessageRequest(BaseModel):
     message: str
@@ -19,15 +22,27 @@ class FeedbackRequest(BaseModel):
 @router.post("/message")
 async def send_chat_message(
     req: ChatMessageRequest,
+    request: Request,
     authorization: Optional[str] = Header(None)
 ):
     """
     Sends question to the Multilingual AI Assistant.
     Retrieves vector knowledge from pgvector, calls Groq LLM, and formats with source citations.
+    Protected by per-instance per-IP rate limiting (15 req/min) and a 1,000-character message cap.
     """
+    chat_rate_limiter.check(
+        request,
+        detail="Too many AI chat requests. Please wait a minute before asking another question."
+    )
+
     clean_msg = req.message.strip()
     if not clean_msg:
         raise HTTPException(status_code=400, detail="Message cannot be empty.")
+    if len(clean_msg) > MAX_CHAT_MESSAGE_LENGTH:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Message is too long (maximum {MAX_CHAT_MESSAGE_LENGTH} characters)."
+        )
 
     supabase = get_supabase()
     user_id = None

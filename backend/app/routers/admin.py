@@ -330,8 +330,8 @@ async def list_admin_articles(
     """
     Lists all articles (both published and draft) with category and author info.
     """
-    await verify_admin(authorization)
-    supabase = get_supabase()
+    _, token = await verify_admin(authorization)
+    supabase = get_supabase_for_user(token)
 
     try:
         query = supabase.table("articles").select(
@@ -405,8 +405,8 @@ async def create_article(
     """
     Creates a new Information Center article.
     """
-    admin_user, _token = await verify_admin(authorization)
-    supabase = get_supabase()
+    admin_user, token = await verify_admin(authorization)
+    supabase = get_supabase_for_user(token)
 
     try:
         insert_data = {
@@ -433,8 +433,8 @@ async def update_article(
     """
     Updates an existing article's title, content, summary, category, or status.
     """
-    await verify_admin(authorization)
-    supabase = get_supabase()
+    _, token = await verify_admin(authorization)
+    supabase = get_supabase_for_user(token)
 
     update_fields = {}
     if req.title is not None: update_fields["title"] = req.title.strip()
@@ -463,8 +463,8 @@ async def toggle_article_status(
     """
     Toggles an article's status between Published (true) and Draft (false).
     """
-    await verify_admin(authorization)
-    supabase = get_supabase()
+    _, token = await verify_admin(authorization)
+    supabase = get_supabase_for_user(token)
 
     try:
         res = supabase.table("articles").update({"is_published": req.is_published}).eq("id", article_id).execute()
@@ -481,8 +481,8 @@ async def delete_article(
     """
     Deletes an article by ID.
     """
-    await verify_admin(authorization)
-    supabase = get_supabase()
+    _, token = await verify_admin(authorization)
+    supabase = get_supabase_for_user(token)
 
     try:
         supabase.table("articles").delete().eq("id", article_id).execute()

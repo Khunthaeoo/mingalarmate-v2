@@ -1,8 +1,9 @@
-from fastapi import APIRouter, HTTPException, Header
+from fastapi import APIRouter, HTTPException, Header, Request
 from pydantic import BaseModel
 from typing import Optional
 import re
 from app.services.supabase_client import get_supabase, get_supabase_for_user
+from app.services.rate_limiter import feedback_rate_limiter
 
 router = APIRouter(prefix="/api/feedback", tags=["Website Feedback"])
 
@@ -20,13 +21,19 @@ class SiteFeedbackRequest(BaseModel):
 @router.post("")
 async def submit_site_feedback(
     req: SiteFeedbackRequest,
+    request: Request,
     authorization: Optional[str] = Header(None)
 ):
     """
     Submits website feedback (Suggestion, Bug Report, General Feedback, Other)
     into the existing public.feedback table in Supabase.
     Supports both guests (user_id=NULL) and signed-in users.
+    Protected by per-instance per-IP rate limiting (5 req/min).
     """
+    feedback_rate_limiter.check(
+        request,
+        detail="Too many feedback submissions. Please wait a minute before submitting again."
+    )
     message = (req.message or "").strip()
     if len(message) < 3:
         raise HTTPException(status_code=400, detail="Please enter a feedback message (at least 3 characters).")
