@@ -1,7 +1,8 @@
 from fastapi import APIRouter, HTTPException, Query, Header, Depends
 from pydantic import BaseModel
 from typing import Optional, List
-from app.services.supabase_client import get_supabase
+from app.services.supabase_client import get_supabase, get_supabase_for_user
+from app.routers.admin import verify_admin
 
 router = APIRouter(prefix="/api/articles", tags=["Information Center Articles"])
 
@@ -97,11 +98,13 @@ async def get_article_detail(slug_or_id: str):
         raise HTTPException(status_code=400, detail=str(e))
 
 @router.post("")
-async def create_article(req: ArticleCreateRequest, authorization: str = Header(...)):
+async def create_article(req: ArticleCreateRequest, authorization: Optional[str] = Header(None)):
     """
     Creates a new article (Admin only).
+    Requires verified Administrator JWT and forwards it to Supabase RLS.
     """
-    supabase = get_supabase()
+    _, token = await verify_admin(authorization)
+    supabase = get_supabase_for_user(token)
     try:
         res = supabase.table("articles").insert({
             "category_id": req.category_id,
@@ -117,11 +120,13 @@ async def create_article(req: ArticleCreateRequest, authorization: str = Header(
         raise HTTPException(status_code=400, detail=str(e))
 
 @router.delete("/{article_id}")
-async def delete_article(article_id: str, authorization: str = Header(...)):
+async def delete_article(article_id: str, authorization: Optional[str] = Header(None)):
     """
     Deletes an article by ID (Admin only).
+    Requires verified Administrator JWT and forwards it to Supabase RLS.
     """
-    supabase = get_supabase()
+    _, token = await verify_admin(authorization)
+    supabase = get_supabase_for_user(token)
     try:
         supabase.table("articles").delete().eq("id", article_id).execute()
         return {"message": "Article deleted successfully"}

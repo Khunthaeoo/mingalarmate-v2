@@ -3,18 +3,30 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings, get_cors_origins
 from app.routers import auth, profiles, articles, documents, chat, admin, forum, events, feedback
 
+is_production = settings.ENVIRONMENT.strip().lower() == "production"
+
 app = FastAPI(
     title="MingalarMate API",
     description="Full-stack AI-powered multilingual information platform for international students in Taiwan.",
-    version="2.0.0"
+    version="2.0.0",
+    docs_url=None if is_production else "/docs",
+    redoc_url=None if is_production else "/redoc",
+    openapi_url=None if is_production else "/openapi.json",
 )
 
 # Configure Cross-Origin Resource Sharing (CORS)
-origins = get_cors_origins()
+# Explicit allowlist only (GitHub Pages + local development + FRONTEND_URL env entries)
+required_origins = [
+    "https://khunthaeoo.github.io",
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+]
+origins = list(dict.fromkeys(get_cors_origins() + required_origins))
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins if origins else ["*"],
-    allow_origin_regex=r"https?://.*",
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -48,6 +60,7 @@ async def root():
     }
 
 @app.get("/health", tags=["Health"])
+@app.get("/api/health", tags=["Health"])
 async def health_check():
     return {
         "status": "healthy",

@@ -1,0 +1,26 @@
+# Never copy secrets or local environment files into the Docker image
+.env
+.env.*
+*.env
+
+# Python cache & virtual environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Database migrations & SQL scripts (not needed inside API runtime container)
+migrations/
+*.sql
+
+# Version control, logs & OS files
+.git/
+.gitignore
+*.log
+*.md
+.DS_Store
+Thumbs.db
