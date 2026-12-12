@@ -1,0 +1,15 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'asia-east1-docker.pkg.dev/mingalarmate-v2/mingalarmate-repo/mingalarmate-api:$COMMIT_SHA'
+      - 'backend'
+
+images:
+  - 'asia-east1-docker.pkg.dev/mingalarmate-v2/mingalarmate-repo/mingalarmate-api:$COMMIT_SHA'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: 600s
