@@ -112,8 +112,8 @@ python -m pip install -r requirements.txt
 ### Step 2: Configure Environment Variables
 Ensure `backend/.env` is configured (or copy from `.env.example`):
 ```ini
-SUPABASE_URL=https://ostgjholyutdafvgwivp.supabase.co
-SUPABASE_ANON_KEY=sb_publishable_GgulANKDw-y60IecudKB5A__T-jVw1m
+SUPABASE_URL=https://ostgjholyutdafvgwp.supabase.co
+SUPABASE_ANON_KEY=sb_publishable_GgulANKDw-y60IecudK__T-jVw1m
 GROQ_API_KEY=your-groq-api-key
 ENVIRONMENT=development
 FRONTEND_URL=http://localhost:8000,http://127.0.0.1:8000,http://localhost:5500,https://khunthaeoo.github.io
