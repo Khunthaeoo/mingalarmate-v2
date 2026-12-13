@@ -11,7 +11,7 @@
 //   const PRODUCTION_API_BASE_URL = 'https://your-render-service.onrender.com/api';
 // Leave empty ('') until your real Render backend URL is created.
 const LOCAL_API_BASE_URL = 'http://127.0.0.1:8000/api';
-const PRODUCTION_API_BASE_URL = '';
+const PRODUCTION_API_BASE_URL = 'https://mingalarmate-api-286980549262.asia-east1.run.app/api';
 
 (function initApiBaseUrl() {
   const host = (window.location.hostname || '').toLowerCase();
