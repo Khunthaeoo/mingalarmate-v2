@@ -179,97 +179,69 @@
   <script>
     const API_BASE = window.MINGALARMATE_API_URL || '';
 
-    // Baseline fallback articles matching project knowledge base
-    const DEFAULT_ARTICLES = [
-      {
-        id: '1',
-        category_slug: 'education',
-        category_name: 'Education',
-        title: 'Higher Education Pathways & Admission Cycles in Taiwan',
-        summary: 'Explore comprehensive universities, science & technology institutions, fall/spring intake timelines, and document requirements.',
-        content: 'Taiwan is recognized globally for academic excellence, state-of-the-art research laboratories, and safe campuses. Prospective international students can apply for comprehensive universities (such as NTU, NCKU, NTHU) or universities of science and technology (Taiwan Tech, Taipei Tech). The primary intake is the Fall Semester (applications open January to March/April), while Spring Semester applications typically run from August to October. Essential application documents include authenticated diplomas, official transcripts, language proficiency certificates (TOCFL or IELTS/TOEFL), study plans, and proof of financial resources.',
-        date: 'November 2026'
-      },
-      {
-        id: '2',
-        category_slug: 'education',
-        category_name: 'Education',
-        title: 'Taiwan Government & University Scholarships',
-        summary: 'Detailed overview of the Taiwan MOE Scholarship, University Tuition Waivers, and TaiwanICDF awards for international degree seekers.',
-        content: 'International students in Taiwan have access to extensive financial support. The Ministry of Education (MOE) Taiwan Scholarship provides tuition discounts up to NT$40,000 per semester plus a monthly living allowance (NT$15,000 for undergraduates, NT$20,000 for graduate students). In addition, nearly all public and private universities offer direct institutional scholarships, full or partial tuition waivers, and campus teaching/research assistantships. Applications for government scholarships are typically submitted via local Taipei Economic and Cultural Offices (TECO) between February and March each year.',
-        date: 'November 2026'
-      },
-      {
-        id: '3',
-        category_slug: 'visa-residence',
-        category_name: 'Visa & ARC',
-        title: 'Alien Resident Certificate (ARC) & Visa Procedures',
-        summary: 'Step-by-step guidance on applying for and extending your Alien Resident Certificate (ARC) through the National Immigration Agency.',
-        content: 'International students entering Taiwan on a Resident Visa must apply for an Alien Resident Certificate (ARC) at the National Immigration Agency (NIA) service center or via the online student application portal within the required statutory period after arrival. Required documents include your valid passport, student Resident Visa, proof of enrollment or university admission certificate, lease agreement or proof of campus dormitory assignment, and a recent 2-inch passport photo. The ARC serves as your official legal identification card while living in Taiwan and is required to open bank accounts and sign telecom contracts.',
-        date: 'November 2026'
-      },
-      {
-        id: '4',
-        category_slug: 'part-time-jobs',
-        category_name: 'Part-time Jobs',
-        title: 'Student Work Permit Rules & Ministry of Labor Regulations',
-        summary: 'Statutory work permit requirements, 20-hour weekly limits during semesters, EZ Work Taiwan workflow, and illegal work penalties.',
-        content: 'Under the Employment Service Act, international students in Taiwan MUST obtain a formal Work Permit from the Workforce Development Agency (Ministry of Labor) before undertaking any paid work or internship. During regular academic semesters, international students are permitted to work a maximum of 20 hours per week. During official summer and winter recesses, this restriction is relaxed in accordance with current Ministry of Labor rules. Working without a valid permit is strictly prohibited under Article 43 and carries statutory fines between NT$30,000 and NT$150,000, permit revocation, and potential deportation. Applications are submitted online through the EZ Work Taiwan portal (ezwp.wda.gov.tw) with university endorsement.',
-        date: 'November 2026'
-      },
-      {
-        id: '5',
-        category_slug: 'daily-life',
-        category_name: 'Health & Living',
-        title: 'National Health Insurance (NHI) & Campus Healthcare',
-        summary: 'Everything you need to know about Taiwan mandatory health insurance coverage, card issuance, clinics, and hospital visits.',
-        content: 'Taiwan is celebrated for its universal healthcare system. International students holding a valid Alien Resident Certificate (ARC) are legally required to enroll in the National Health Insurance (NHI) program after reaching 6 consecutive months of residence in Taiwan (or under designated university group schemes). The NHI card grants affordable access to Taiwan comprehensive network of western medicine clinics, traditional Chinese medicine clinics, dental practices, and major medical centers with minimal copayments. Prior to NHI eligibility, students are covered under group international student injury/medical insurance organized by their university.',
-        date: 'November 2026'
-      },
-      {
-        id: '6',
-        category_slug: 'accommodation',
-        category_name: 'Housing',
-        title: 'Student Housing: Campus Dormitories vs Private Rentals',
-        summary: 'Comparing dormitory life and private apartment rentals, lease contracts, utility bills, and 591 housing search tips.',
-        content: 'Finding suitable accommodation is a key milestone for incoming students. University dormitories offer affordable pricing, utilities and high-speed internet bundled into semester fees, and convenient campus proximity, but feature shared rooms (2 to 4 students) and quiet hours. Off-campus private rentals provide independence and private studios. When renting off-campus, expect standard lease agreements requiring 2 months of rental deposit, separate calculation of electric sub-meter fees (typically NT$5 to NT$6.5 per kWh in private rentals), and contracts in Traditional Chinese. International students are encouraged to seek assistance from their university Office of International Affairs or senior peer mentors when signing leases.',
-        date: 'November 2026'
-      },
-      {
-        id: '7',
-        category_slug: 'transportation',
-        category_name: 'Transit',
-        title: 'Public Transportation: EasyCard, MRT, Trains & YouBike',
-        summary: 'Navigating Taiwan integrated transit system using EasyCard smart cards, metro networks, high-speed rail, and public bicycles.',
-        content: 'Public transportation in Taiwan is punctual, clean, safe, and inexpensive. The EasyCard and iPass are rechargeable contactless IC cards accepted on city buses, MRT metro systems (Taipei, New Taipei, Taoyuan, Taichung, Kaohsiung), Taiwan Railways (TRA), and for YouBike public bicycle rentals. Many university student IDs double as discounted student EasyCards. For cross-island travel, Taiwan High Speed Rail (THSR) connects Taipei to Kaohsiung in under two hours with early bird student discounts, while the TRA train network offers scenic coastal routes circling the island.',
-        date: 'November 2026'
-      }
-    ];
-
-    let allArticles = DEFAULT_ARTICLES;
+    let allArticles = [];
     let selectedCategory = 'all';
 
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDisplayDate(rawDate) {
+      if (!rawDate) return '';
+      const dt = new Date(rawDate);
+      if (isNaN(dt.getTime())) return String(rawDate);
+      return dt.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
     async function loadArticlesFromAPI() {
+      const grid = document.getElementById('articles-grid');
+      const emptyBox = document.getElementById('articles-empty');
+      grid.style.display = 'block';
+      emptyBox.style.display = 'none';
+      grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: var(--color-text-muted);">Loading articles from Information Center...</div>';
+
       try {
-        const res = await fetch(`${API_BASE}/articles`);
-        if (res.ok) {
-          const apiArticles = await res.json();
-          if (apiArticles && apiArticles.length > 0) {
-            allArticles = apiArticles.map(a => ({
-              id: a.id,
-              category_slug: (a.categories && a.categories.slug) || 'education',
-              category_name: (a.categories && a.categories.name) || 'General',
-              title: a.title,
-              summary: a.summary || a.content.substring(0, 160) + '...',
-              content: a.content,
-              date: a.last_reviewed || 'November 2026'
-            }));
-          }
+        if (!API_BASE) {
+          throw new Error('Backend API URL is not configured.');
         }
+        const res = await fetch(`${API_BASE}/articles`);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const apiArticles = await res.json();
+        allArticles = (apiArticles || []).map(a => ({
+          id: a.id,
+          slug: a.slug || '',
+          category_slug: (a.categories && a.categories.slug) || 'education',
+          category_name: (a.categories && a.categories.name) || 'General',
+          title: a.title || 'Untitled Guide',
+          summary: a.summary || '',
+          date: formatDisplayDate(a.last_reviewed || a.updated_at || a.created_at)
+        }));
+        renderArticles();
       } catch (e) {
-        console.log('Using baseline seed articles:', e);
+        allArticles = [];
+        grid.style.display = 'block';
+        emptyBox.style.display = 'none';
+        grid.innerHTML = `
+          <div class="card" style="text-align: center; padding: var(--space-xl); max-width: 560px; margin: 0 auto;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">⚠️</div>
+            <h3 style="margin-bottom: 0.4rem;">Unable to Load Articles</h3>
+            <p style="color: var(--color-text-muted); margin-bottom: var(--space-md);">
+              Could not load guides from the server right now. Please try again in a moment.
+            </p>
+            <button type="button" id="btn-retry-articles" class="btn btn-primary">Try Again</button>
+          </div>
+        `;
+        const retryBtn = document.getElementById('btn-retry-articles');
+        if (retryBtn) retryBtn.addEventListener('click', loadArticlesFromAPI);
       }
-      renderArticles();
     }
 
     function renderArticles() {
@@ -279,10 +251,10 @@
 
       const filtered = allArticles.filter(art => {
         const matchesCat = selectedCategory === 'all' || art.category_slug === selectedCategory;
-        const matchesSearch = !searchVal || 
-          art.title.toLowerCase().includes(searchVal) || 
+        const matchesSearch = !searchVal ||
+          art.title.toLowerCase().includes(searchVal) ||
           art.summary.toLowerCase().includes(searchVal) ||
-          art.content.toLowerCase().includes(searchVal);
+          art.category_name.toLowerCase().includes(searchVal);
         return matchesCat && matchesSearch;
       });
 
@@ -295,48 +267,39 @@
       grid.style.display = 'grid';
       emptyBox.style.display = 'none';
 
-      grid.innerHTML = filtered.map(art => `
-        <article class="card" style="display: flex; flex-direction: column;">
-          <div style="margin-bottom: var(--space-xs);">
-            <span class="badge" style="font-size: 0.72rem;">${art.category_name}</span>
-          </div>
-          <h3 class="card-title" style="font-size: 1.15rem; margin-bottom: var(--space-xs);">${art.title}</h3>
-          <p class="card-text" style="font-size: 0.9rem; margin-bottom: var(--space-md); flex-grow: 1;">${art.summary}</p>
-          <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-size: 0.75rem; color: var(--color-text-muted);">📅 ${art.date}</span>
-            <button class="btn btn-secondary btn-read-article" data-id="${art.id}" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">Read Full Guide</button>
-          </div>
-        </article>
-      `).join('');
-
-      // Bind read button clicks
-      document.querySelectorAll('.btn-read-article').forEach(b => {
-        b.addEventListener('click', () => {
-          const id = b.getAttribute('data-id');
-          const article = allArticles.find(a => a.id === id);
-          if (article) openArticleModal(article);
-        });
-      });
-    }
-
-    function openArticleModal(art) {
-      document.getElementById('modal-category').textContent = art.category_name;
-      document.getElementById('modal-title').textContent = art.title;
-      document.getElementById('modal-date').textContent = art.date;
-      document.getElementById('modal-content').innerHTML = `<p>${art.content.replace(/\n\n/g, '</p><p>')}</p>`;
-      document.getElementById('article-modal').style.display = 'flex';
+      grid.innerHTML = filtered.map(art => {
+        const detailHref = art.slug
+          ? `article.html?slug=${encodeURIComponent(art.slug)}`
+          : `article.html?id=${encodeURIComponent(art.id)}`;
+        return `
+          <article class="card" style="display: flex; flex-direction: column;">
+            <div style="margin-bottom: var(--space-xs);">
+              <span class="badge" style="font-size: 0.72rem;">${escapeHtml(art.category_name)}</span>
+            </div>
+            <h3 class="card-title" style="font-size: 1.15rem; margin-bottom: var(--space-xs);">${escapeHtml(art.title)}</h3>
+            <p class="card-text" style="font-size: 0.9rem; margin-bottom: var(--space-md); flex-grow: 1;">${escapeHtml(art.summary)}</p>
+            <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.75rem; color: var(--color-text-muted);">${art.date ? '📅 ' + escapeHtml(art.date) : ''}</span>
+              <a href="${detailHref}" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">Read Full Guide →</a>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
     // Event Listeners
-    document.getElementById('btn-close-article-modal').addEventListener('click', () => {
-      document.getElementById('article-modal').style.display = 'none';
-    });
-
-    document.getElementById('article-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'article-modal') {
-        document.getElementById('article-modal').style.display = 'none';
-      }
-    });
+    const closeModalBtn = document.getElementById('btn-close-article-modal');
+    const articleModal = document.getElementById('article-modal');
+    if (closeModalBtn && articleModal) {
+      closeModalBtn.addEventListener('click', () => {
+        articleModal.style.display = 'none';
+      });
+      articleModal.addEventListener('click', (e) => {
+        if (e.target.id === 'article-modal') {
+          articleModal.style.display = 'none';
+        }
+      });
+    }
 
     document.getElementById('article-search-input').addEventListener('input', renderArticles);
 

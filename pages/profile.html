@@ -533,13 +533,59 @@
           showStatusBanner('');
           return;
         }
+
+        // Validate / refresh expired access token before calling protected profile APIs
+        if (window.authManager && typeof window.authManager.ensureValidSession === 'function') {
+          showStatusBanner('Verifying your session...', false);
+          const sessionCheck = await window.authManager.ensureValidSession();
+          if (!sessionCheck.ok) {
+            if (sessionCheck.temporary) {
+              guard.style.display = 'none';
+              mainArea.style.display = 'none';
+              showStatusBanner('⚠️ ' + (sessionCheck.message || 'Temporary network error while verifying your session. Please refresh and try again.'), true);
+              return;
+            }
+            guard.style.display = 'block';
+            mainArea.style.display = 'none';
+            showStatusBanner(sessionCheck.expired ? '🔒 Your session has expired. Please sign in again to view your profile.' : '', !!sessionCheck.expired);
+            return;
+          }
+        }
+
         guard.style.display = 'none';
         showStatusBanner('Loading your profile and activity...', false);
         try {
-          const [profRes, actRes] = await Promise.all([
+          let [profRes, actRes] = await Promise.all([
             fetch(`${API_BASE}/profiles/me`, { headers: getAuthHeaders() }),
             fetch(`${API_BASE}/profiles/me/activity`, { headers: getAuthHeaders() })
           ]);
+
+          // Edge case: backend rejected token with 401 -> attempt one refresh & retry
+          if ((profRes.status === 401 || actRes.status === 401) && window.authManager && typeof window.authManager.refreshSession === 'function') {
+            const retryCheck = await window.authManager.refreshSession();
+            if (retryCheck.ok) {
+              [profRes, actRes] = await Promise.all([
+                fetch(`${API_BASE}/profiles/me`, { headers: getAuthHeaders() }),
+                fetch(`${API_BASE}/profiles/me/activity`, { headers: getAuthHeaders() })
+              ]);
+            } else if (retryCheck.temporary) {
+              showStatusBanner('⚠️ ' + (retryCheck.message || 'Temporary network error while refreshing your session. Please try again.'), true);
+              return;
+            } else {
+              guard.style.display = 'block';
+              mainArea.style.display = 'none';
+              showStatusBanner('🔒 Your session has expired. Please sign in again to view your profile.', true);
+              return;
+            }
+          }
+
+          if (profRes.status === 401) {
+            guard.style.display = 'block';
+            mainArea.style.display = 'none';
+            showStatusBanner('🔒 Please sign in again to view your profile.', true);
+            return;
+          }
+
           if (!profRes.ok) throw new Error('Unable to load your profile.');
           currentProfile = await profRes.json();
           currentActivity = actRes.ok ? await actRes.json() : currentActivity;

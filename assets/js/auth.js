@@ -15,6 +15,7 @@ class AuthManager {
     this.session = this.loadSession();
     this.userProfile = null;
     this.pendingAction = null;
+    this._refreshPromise = null;
     this.init();
   }
 
@@ -39,7 +40,11 @@ class AuthManager {
     }
   }
 
-  saveSession(sessionData) {
+  saveSession(sessionData, options = {}) {
+    const { silent = false } = options;
+    if (sessionData && !sessionData.expires_at && sessionData.expires_in) {
+      sessionData.expires_at = Math.floor(Date.now() / 1000) + Number(sessionData.expires_in);
+    }
     this.session = sessionData;
     if (sessionData) {
       localStorage.setItem(SUPABASE_CONFIG.storageKey, JSON.stringify(sessionData));
@@ -48,9 +53,11 @@ class AuthManager {
       this.userProfile = null;
     }
     this.updateHeaderUI();
-    window.dispatchEvent(new CustomEvent('mingalarmate:auth-changed', {
-      detail: { authenticated: this.isAuthenticated(), user: this.getUser() }
-    }));
+    if (!silent) {
+      window.dispatchEvent(new CustomEvent('mingalarmate:auth-changed', {
+        detail: { authenticated: this.isAuthenticated(), user: this.getUser() }
+      }));
+    }
   }
 
   isAuthenticated() {
@@ -59,6 +66,135 @@ class AuthManager {
 
   getAccessToken() {
     return (this.session && this.session.access_token) ? this.session.access_token : null;
+  }
+
+  /**
+   * Returns true if the stored access token is missing, expired, or expires within bufferSeconds (default 60s).
+   */
+  isTokenExpired(bufferSeconds = 60) {
+    if (!this.session || !this.session.access_token) return true;
+    const expiresAt = Number(this.session.expires_at);
+    if (!expiresAt || Number.isNaN(expiresAt)) return false;
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    return nowSeconds >= (expiresAt - bufferSeconds);
+  }
+
+  /**
+   * Refreshes the Supabase access token using the stored refresh_token.
+   * - Single-flight lock: all concurrent callers share one in-flight refresh promise.
+   * - Stale-response guard: never overwrites a session if the user logged out or switched accounts mid-refresh.
+   * - Saves silently on success (no redundant auth-changed reload), and clears + dispatches auth-changed on 400/401.
+   * - Preserves stored session on temporary network/server errors.
+   */
+  async refreshSession() {
+    if (this._refreshPromise) {
+      return this._refreshPromise;
+    }
+    this._refreshPromise = this._performRefresh().finally(() => {
+      this._refreshPromise = null;
+    });
+    return this._refreshPromise;
+  }
+
+  async _performRefresh() {
+    if (!this.session || !this.session.refresh_token) {
+      if (this.session) {
+        this.saveSession(null);
+      }
+      return {
+        ok: false,
+        expired: true,
+        temporary: false,
+        reason: 'missing_refresh_token',
+        message: 'Your session has expired. Please sign in again.'
+      };
+    }
+
+    const startingRefreshToken = this.session.refresh_token;
+    const url = `${SUPABASE_CONFIG.url}/auth/v1/token?grant_type=refresh_token`;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: this.getHeaders(false),
+        body: JSON.stringify({ refresh_token: startingRefreshToken })
+      });
+
+      let data = null;
+      try {
+        data = await res.json();
+      } catch (e) {
+        data = null;
+      }
+
+      // Guard against stale response if user signed out or logged in as another account while refresh was in flight
+      if (!this.session || this.session.refresh_token !== startingRefreshToken) {
+        return {
+          ok: false,
+          expired: false,
+          temporary: false,
+          reason: 'session_changed',
+          message: 'Session changed while refreshing.'
+        };
+      }
+
+      if (res.ok && data && data.access_token) {
+        const mergedSession = {
+          ...this.session,
+          ...data,
+          user: data.user || this.session.user || null
+        };
+        if (!mergedSession.expires_at && mergedSession.expires_in) {
+          mergedSession.expires_at = Math.floor(Date.now() / 1000) + Number(mergedSession.expires_in);
+        }
+        // Silent save avoids redundant page reloads (e.g. duplicate loadPage() on profile.html)
+        this.saveSession(mergedSession, { silent: true });
+        return { ok: true, refreshed: true, expired: false, temporary: false, reason: 'refreshed' };
+      }
+
+      // Confirmed invalid, expired, or revoked refresh token -> clear session & notify listeners
+      if (res.status === 400 || res.status === 401) {
+        this.saveSession(null);
+        return {
+          ok: false,
+          expired: true,
+          temporary: false,
+          reason: 'invalid_refresh_token',
+          message: 'Your session has expired. Please sign in again.'
+        };
+      }
+
+      // Temporary server error (5xx / 429) -> preserve stored session
+      return {
+        ok: false,
+        expired: false,
+        temporary: true,
+        reason: 'server_error',
+        message: 'Authentication service is temporarily unavailable. Please try again in a moment.'
+      };
+    } catch (e) {
+      // Network error / offline -> do not destroy stored session
+      return {
+        ok: false,
+        expired: false,
+        temporary: true,
+        reason: 'network_error',
+        message: 'Unable to reach authentication service due to a temporary network issue. Please try again.'
+      };
+    }
+  }
+
+  /**
+   * Ensures a valid, non-expired session before making protected API requests.
+   * Delegates to refreshSession(), which enforces the single-flight lock.
+   */
+  async ensureValidSession() {
+    if (!this.session || !this.session.access_token) {
+      return { ok: false, expired: false, temporary: false, reason: 'no_session' };
+    }
+    if (!this.isTokenExpired(60)) {
+      return { ok: true, refreshed: false, expired: false, temporary: false, reason: 'valid' };
+    }
+    return this.refreshSession();
   }
 
   getCurrentLanguage() {
@@ -177,15 +313,23 @@ class AuthManager {
   /**
    * Fetch user profile from public.profiles
    */
-  async fetchProfile() {
+  async fetchProfile(allowRetry = true) {
     if (!this.isAuthenticated()) return null;
     try {
       const user = this.getUser();
+      if (!user || !user.id) return null;
       const url = `${SUPABASE_CONFIG.url}/rest/v1/profiles?id=eq.${user.id}&select=*`;
       const res = await fetch(url, {
         method: 'GET',
         headers: this.getHeaders(true)
       });
+      if (res.status === 401 && allowRetry) {
+        const refreshed = await this.refreshSession();
+        if (refreshed.ok) {
+          return await this.fetchProfile(false);
+        }
+        return null;
+      }
       if (res.ok) {
         const rows = await res.json();
         if (rows && rows.length > 0) {
@@ -233,7 +377,10 @@ class AuthManager {
       this.injectAuthModal();
       this.updateHeaderUI();
       if (this.isAuthenticated()) {
-        await this.fetchProfile();
+        const check = await this.ensureValidSession();
+        if (check.ok) {
+          await this.fetchProfile();
+        }
       }
     });
   }
