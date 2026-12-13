@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings, get_cors_origins
-from app.routers import auth, profiles, articles, documents, chat, admin, forum, events, feedback
+from app.routers import auth, profiles, articles, documents, chat, admin, forum, events, feedback, experiences
 
 is_production = settings.ENVIRONMENT.strip().lower() == "production"
 
@@ -42,6 +42,7 @@ app.include_router(admin.router)
 app.include_router(forum.router)
 app.include_router(events.router)
 app.include_router(feedback.router)
+app.include_router(experiences.router)
 
 @app.get("/", tags=["Health"])
 async def root():

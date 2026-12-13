@@ -746,3 +746,242 @@ async def update_feedback_status(
         return {"message": f"Feedback marked as {req.status}.", "feedback": res.data[0] if res.data else {}}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+
+# ==============================================================================
+# 6. Student Experience Management (Admin Moderation — Phase 1)
+# ==============================================================================
+class AdminExperienceRejectRequest(BaseModel):
+    rejection_reason: str
+
+
+class AdminExperienceEditRequest(BaseModel):
+    title: Optional[str] = None
+    summary: Optional[str] = None
+    content: Optional[str] = None
+    category: Optional[str] = None
+    language: Optional[str] = None
+    is_featured: Optional[bool] = None
+
+
+@router.get("/experiences")
+async def list_admin_experiences(
+    authorization: Optional[str] = Header(None),
+    status: Optional[str] = Query("all"),
+    category: Optional[str] = Query("all"),
+    search: Optional[str] = Query(None),
+    page: int = Query(1, ge=1),
+    limit: int = Query(20, ge=1, le=100),
+):
+    """Lists all student experience submissions (including drafts, pending, revisions, published, rejected, archived)."""
+    _admin_user, token = await verify_admin(authorization)
+    admin_client = get_supabase_for_user(token)
+
+    try:
+        query = admin_client.table("experiences").select(
+            "id, author_id, parent_experience_id, title, summary, content, category, language, "
+            "cover_image_url, additional_images, status, is_featured, author_confirmed, "
+            "rejection_reason, reviewer_id, likes_count, comments_count, published_at, created_at, updated_at, "
+            "profiles:author_id(full_name, email, university)",
+            count="exact",
+        )
+        if status and status != "all":
+            query = query.eq("status", status)
+        if category and category != "all":
+            query = query.eq("category", category)
+        if search and search.strip():
+            term = search.strip().replace(",", " ")[:100]
+            query = query.or_(f"title.ilike.%{term}%,summary.ilike.%{term}%")
+
+        start_idx = (page - 1) * limit
+        end_idx = start_idx + limit - 1
+        res = query.order("updated_at", desc=True).range(start_idx, end_idx).execute()
+
+        rows = res.data or []
+        total = res.count if res.count is not None else len(rows)
+        total_pages = math.ceil(total / limit) if total > 0 else 1
+
+        formatted = []
+        for r in rows:
+            author = r.get("profiles") or {}
+            formatted.append({
+                "id": r.get("id"),
+                "author_id": r.get("author_id"),
+                "parent_experience_id": r.get("parent_experience_id"),
+                "is_revision": bool(r.get("parent_experience_id")),
+                "author_name": author.get("full_name") or author.get("email") or "Student",
+                "author_email": author.get("email") or "",
+                "author_university": author.get("university") or "",
+                "title": r.get("title") or "",
+                "summary": r.get("summary") or "",
+                "content": r.get("content") or "",
+                "category": r.get("category") or "Other",
+                "language": r.get("language") or "en",
+                "cover_image_url": r.get("cover_image_url"),
+                "additional_images": r.get("additional_images") or [],
+                "status": r.get("status") or "draft",
+                "is_featured": bool(r.get("is_featured")),
+                "rejection_reason": r.get("rejection_reason"),
+                "likes_count": r.get("likes_count") or 0,
+                "comments_count": r.get("comments_count") or 0,
+                "published_at": r.get("published_at"),
+                "created_at": r.get("created_at"),
+                "updated_at": r.get("updated_at"),
+            })
+
+        return {
+            "experiences": formatted,
+            "total": total,
+            "page": page,
+            "limit": limit,
+            "total_pages": total_pages,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to load student experiences: {str(e)}")
+
+
+@router.post("/experiences/{experience_id}/approve")
+async def approve_admin_experience(
+    experience_id: str,
+    authorization: Optional[str] = Header(None),
+):
+    """
+    Approves a pending student experience:
+    - If it is a revision of a published story, invokes PostgreSQL RPC approve_experience_revision()
+      atomically so the original published story ID, URL, likes, and comments are preserved.
+    - Otherwise sets status='published', records reviewer_id and published_at.
+    """
+    admin_user, token = await verify_admin(authorization)
+    admin_client = get_supabase_for_user(token)
+
+    cur_res = admin_client.table("experiences").select("id, status, parent_experience_id").eq("id", experience_id).execute()
+    if not cur_res.data:
+        raise HTTPException(status_code=404, detail="Submission not found.")
+    cur = cur_res.data[0]
+
+    if cur.get("parent_experience_id"):
+        try:
+            rpc_res = admin_client.rpc("approve_experience_revision", {"target_revision_id": experience_id}).execute()
+            return {
+                "message": "Story revision approved and applied to the live published story.",
+                "published_experience_id": rpc_res.data,
+            }
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=f"Failed to approve revision: {str(e)}")
+
+    try:
+        from datetime import timezone
+        now_iso = datetime.now(timezone.utc).isoformat()
+        res = (
+            admin_client.table("experiences")
+            .update({
+                "status": "published",
+                "reviewer_id": admin_user.id,
+                "published_at": now_iso,
+                "rejection_reason": None,
+            })
+            .eq("id", experience_id)
+            .execute()
+        )
+        return {
+            "message": "Student experience approved and published.",
+            "experience": res.data[0] if res.data else {},
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to approve story: {str(e)}")
+
+
+@router.post("/experiences/{experience_id}/reject")
+async def reject_admin_experience(
+    experience_id: str,
+    req: AdminExperienceRejectRequest,
+    authorization: Optional[str] = Header(None),
+):
+    """Rejects a student experience submission with a required explanation for the author."""
+    admin_user, token = await verify_admin(authorization)
+    reason = (req.rejection_reason or "").strip()
+    if len(reason) < 3:
+        raise HTTPException(status_code=400, detail="A rejection explanation (at least 3 characters) is required.")
+
+    admin_client = get_supabase_for_user(token)
+    try:
+        res = (
+            admin_client.table("experiences")
+            .update({
+                "status": "rejected",
+                "rejection_reason": reason[:1000],
+                "reviewer_id": admin_user.id,
+            })
+            .eq("id", experience_id)
+            .execute()
+        )
+        if not res.data:
+            raise HTTPException(status_code=404, detail="Submission not found.")
+        return {"message": "Submission rejected with feedback.", "experience": res.data[0]}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to reject story: {str(e)}")
+
+
+@router.post("/experiences/{experience_id}/archive")
+async def archive_admin_experience(
+    experience_id: str,
+    authorization: Optional[str] = Header(None),
+):
+    """Archives a published student experience so it is removed from public listings safely."""
+    admin_user, token = await verify_admin(authorization)
+    admin_client = get_supabase_for_user(token)
+    try:
+        res = (
+            admin_client.table("experiences")
+            .update({
+                "status": "archived",
+                "is_featured": False,
+                "reviewer_id": admin_user.id,
+            })
+            .eq("id", experience_id)
+            .execute()
+        )
+        if not res.data:
+            raise HTTPException(status_code=404, detail="Story not found.")
+        return {"message": "Story archived successfully.", "experience": res.data[0]}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to archive story: {str(e)}")
+
+
+@router.put("/experiences/{experience_id}")
+async def admin_edit_experience(
+    experience_id: str,
+    req: AdminExperienceEditRequest,
+    authorization: Optional[str] = Header(None),
+):
+    """Allows verified administrators to edit content or toggle featured status (records reviewer_id)."""
+    admin_user, token = await verify_admin(authorization)
+    update_fields: Dict[str, Any] = {"reviewer_id": admin_user.id}
+
+    if req.title is not None: update_fields["title"] = req.title.strip()[:150]
+    if req.summary is not None: update_fields["summary"] = req.summary.strip()[:300]
+    if req.content is not None: update_fields["content"] = req.content.strip()[:20000]
+    if req.category is not None: update_fields["category"] = req.category.strip()
+    if req.language is not None: update_fields["language"] = req.language.strip()
+    if req.is_featured is not None: update_fields["is_featured"] = bool(req.is_featured)
+
+    if len(update_fields) == 1:
+        raise HTTPException(status_code=400, detail="No fields provided for update.")
+
+    admin_client = get_supabase_for_user(token)
+    try:
+        res = admin_client.table("experiences").update(update_fields).eq("id", experience_id).execute()
+        if not res.data:
+            raise HTTPException(status_code=404, detail="Story not found.")
+        return {"message": "Story updated by administrator.", "experience": res.data[0]}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to update story: {str(e)}")

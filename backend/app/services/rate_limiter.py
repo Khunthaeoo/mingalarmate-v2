@@ -93,3 +93,5 @@ class InMemoryRateLimiter:
 # Shared endpoint limiters (per Cloud Run instance)
 chat_rate_limiter = InMemoryRateLimiter(max_requests=15, window_seconds=60)
 feedback_rate_limiter = InMemoryRateLimiter(max_requests=5, window_seconds=60)
+experience_submit_limiter = InMemoryRateLimiter(max_requests=10, window_seconds=60)
+experience_upload_limiter = InMemoryRateLimiter(max_requests=12, window_seconds=60)
