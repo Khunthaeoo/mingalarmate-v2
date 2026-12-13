@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Read a personal student experience shared on MingalarMate.">
+  <title>Student Experience — MingalarMate</title>
+  <link rel="stylesheet" href="../assets/css/style.css?v=2.2">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg">
+  <style>
+    .story-shell { max-width: 840px; margin: 0 auto; }
+    .story-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-2xl);
+      box-shadow: var(--shadow-sm);
+    }
+    .story-disclaimer {
+      background: #FFF8EB;
+      border: 1px solid #F3C97E;
+      border-left: 4px solid #D97706;
+      color: #664103;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      margin-bottom: var(--space-lg);
+      font-weight: 600;
+    }
+    .story-cover-hero {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-lg);
+      display: block;
+    }
+    .story-body {
+      font-size: 1.03rem;
+      line-height: 1.85;
+      color: var(--color-text);
+      word-break: break-word;
+    }
+    .story-body h2, .story-body h3, .story-body h4 {
+      margin-top: var(--space-xl);
+      margin-bottom: var(--space-sm);
+      color: var(--color-primary-dark);
+    }
+    .story-body p { margin-bottom: var(--space-md); }
+    .story-body ul, .story-body ol { margin: 0 0 var(--space-md) 1.4rem; padding: 0; }
+    .story-body li { margin-bottom: 0.4rem; }
+    .story-body a { color: var(--color-primary-dark); text-decoration: underline; }
+    .story-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-top: var(--space-xl);
+    }
+    .story-gallery img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+    }
+    @media (max-width: 640px) { .story-card { padding: var(--space-lg); } }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="../index.html" class="site-brand" aria-label="MingalarMate Home">
+        <img src="../assets/images/logo.svg" alt="" class="brand-icon" width="36" height="36">
+        <span class="brand-text">
+          <span class="brand-title">MingalarMate</span>
+          <span class="brand-subtitle">Student Experiences</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-icon"></span>
+      </button>
+      <nav id="primary-navigation" class="site-nav" aria-label="Main menu">
+        <ul class="nav-list">
+          <li><a href="../index.html" class="nav-link" data-i18n="nav.home">Home</a></li>
+          <li><a href="study-in-taiwan.html" class="nav-link" data-i18n="nav.study">Study</a></li>
+          <li><a href="living-in-taiwan.html" class="nav-link" data-i18n="nav.living">Living</a></li>
+          <li><a href="part-time-jobs.html" class="nav-link" data-i18n="nav.jobs">Jobs</a></li>
+          <li><a href="about.html" class="nav-link" data-i18n="nav.about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <div class="container section">
+      <div class="story-shell">
+        <div style="margin-bottom: var(--space-md); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+          <a href="student-experiences.html" style="font-weight: 600; color: var(--color-primary-dark); text-decoration: none;">← Back to Student Experiences</a>
+          <a href="my-experiences.html" style="font-weight: 600; color: var(--color-accent-dark); text-decoration: none;">📚 My Stories</a>
+        </div>
+
+        <!-- Loading -->
+        <div id="story-loading" class="story-card" style="text-align: center; color: var(--color-text-muted); padding: var(--space-2xl);">
+          <div style="font-size: 2rem; margin-bottom: 0.4rem;">📖</div>
+          <div>Loading student experience...</div>
+        </div>
+
+        <!-- Error / Not Found -->
+        <div id="story-error" class="story-card" style="display: none; text-align: center; padding: var(--space-2xl);">
+          <div id="err-icon" style="font-size: 2.2rem; margin-bottom: 0.4rem;">🔍</div>
+          <h2 id="err-title">Story Not Found</h2>
+          <p id="err-desc" style="color: var(--color-text-muted); margin-bottom: var(--space-lg);"></p>
+          <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+            <button type="button" id="btn-retry-story" class="btn btn-primary">Try Again</button>
+            <a href="student-experiences.html" class="btn btn-secondary">Back to Student Experiences</a>
+          </div>
+        </div>
+
+        <!-- Story Article -->
+        <article id="story-article" class="story-card" style="display: none;">
+          <div class="story-disclaimer">
+            💬 Personal Experience — Not Official Advice. This story reflects the author's personal viewpoint; always verify official regulations with your university OIA or government agencies.
+          </div>
+
+          <div id="story-status-note" style="display: none; padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); background: #FFF8E1; border: 1px solid #FFE0B2; color: #E65100; font-size: 0.86rem; margin-bottom: var(--space-md);"></div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: var(--space-sm); font-size: 0.85rem; color: var(--color-text-muted);">
+            <span id="st-category" class="badge">Category</span>
+            <span id="st-language" style="padding: 0.15rem 0.55rem; border-radius: 9999px; background: var(--color-surface-subtle); border: 1px solid var(--color-border); font-weight: 600; font-size: 0.76rem;"></span>
+            <span id="st-date"></span>
+          </div>
+
+          <h1 id="st-title" style="font-size: clamp(1.5rem, 3vw, 2.15rem); line-height: 1.3; margin-bottom: var(--space-md);"></h1>
+
+          <div id="st-author-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem 1rem; background: var(--color-surface-subtle); border-radius: var(--radius-sm); margin-bottom: var(--space-lg); font-size: 0.88rem;">
+            <div>
+              <strong>Author:</strong> <a id="st-author-link" href="#" style="color: var(--color-primary-dark); font-weight: 700; text-decoration: none;"></a>
+              <span id="st-author-uni" style="color: var(--color-text-muted);"></span>
+            </div>
+            <div style="display: flex; gap: 0.6rem; align-items: center;">
+              <span id="st-counts" style="color: var(--color-text-muted); font-size: 0.84rem;"></span>
+              <button type="button" id="btn-share-story" class="btn btn-secondary" style="padding: 0.3rem 0.7rem; font-size: 0.8rem;">🔗 Share Link</button>
+            </div>
+          </div>
+
+          <img id="st-cover" class="story-cover-hero" alt="" style="display: none;">
+
+          <p id="st-summary" style="font-size: 1.02rem; color: var(--color-text-muted); border-left: 4px solid var(--color-primary); padding-left: 1rem; margin-bottom: var(--space-xl);"></p>
+
+          <div id="st-body" class="story-body"></div>
+
+          <div id="st-gallery" class="story-gallery" style="display: none;"></div>
+        </article>
+
+        <!-- Related Stories -->
+        <section id="related-section" style="display: none; margin-top: var(--space-2xl);">
+          <h2 style="font-size: 1.3rem; margin-bottom: var(--space-md);">Related Student Stories</h2>
+          <div id="related-grid" class="grid-3"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+        <div>&copy; <span id="current-year">2026</span> MingalarMate. Independent Student Information Project.</div>
+        <div class="footer-disclaimer">Personal Experience — Not Official Advice.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/i18n.js?v=2.3"></script>
+  <script src="../assets/js/main.js?v=2.3"></script>
+  <script src="../assets/js/auth.js?v=2.3"></script>
+  <script src="../assets/js/chat.js?v=2.3"></script>
+
+  <script>
+    const API_BASE = window.MINGALARMATE_API_URL || '';
+    const LANG_LABELS = { en: 'English', my: 'မြန်မာ', 'zh-TW': '繁體中文' };
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatInlineMarkdown(rawLine) {
+      let safe = escapeHtml(rawLine);
+      safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      safe = safe.replace(/(^|[\s(>])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return safe;
+    }
+
+    function renderSafeContent(rawContent) {
+      const text = (rawContent || '').replace(/\r\n/g, '\n').trim();
+      if (!text) return '<p>No content available.</p>';
+      const lines = text.split('\n');
+      const parts = [];
+      let listType = null;
+      let para = [];
+
+      const flushPara = () => {
+        if (para.length) {
+          parts.push('<p>' + para.map(formatInlineMarkdown).join('<br>') + '</p>');
+          para = [];
+        }
+      };
+      const closeList = () => {
+        if (listType) { parts.push(`</${listType}>`); listType = null; }
+      };
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) { flushPara(); closeList(); continue; }
+        const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
+          flushPara(); closeList();
+          const lvl = Math.min(hMatch[1].length + 1, 4);
+          parts.push(`<h${lvl}>${formatInlineMarkdown(hMatch[2])}</h${lvl}>`);
+          continue;
+        }
+        const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+        if (ulMatch) {
+          flushPara();
+          if (listType !== 'ul') { closeList(); parts.push('<ul>'); listType = 'ul'; }
+          parts.push(`<li>${formatInlineMarkdown(ulMatch[1])}</li>`);
+          continue;
+        }
+        const olMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
+        if (olMatch) {
+          flushPara();
+          if (listType !== 'ol') { closeList(); parts.push('<ol>'); listType = 'ol'; }
+          parts.push(`<li>${formatInlineMarkdown(olMatch[1])}</li>`);
+          continue;
+        }
+        closeList();
+        para.push(trimmed);
+      }
+      flushPara();
+      closeList();
+      return parts.join('\n');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      const dt = new Date(iso);
+      return isNaN(dt.getTime()) ? '' : dt.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function showError(title, desc, icon = '⚠️') {
+      document.getElementById('story-loading').style.display = 'none';
+      document.getElementById('story-article').style.display = 'none';
+      document.getElementById('err-icon').textContent = icon;
+      document.getElementById('err-title').textContent = title;
+      document.getElementById('err-desc').textContent = desc;
+      document.getElementById('story-error').style.display = 'block';
+    }
+
+    async function loadStoryDetail() {
+      const params = new URLSearchParams(window.location.search);
+      const id = (params.get('id') || '').trim();
+      if (!id) {
+        showError('No Story Selected', 'Please choose a story from Student Experiences.', '📄');
+        return;
+      }
+
+      if (window.authManager && window.authManager.isAuthenticated() && typeof window.authManager.ensureValidSession === 'function') {
+        await window.authManager.ensureValidSession();
+      }
+
+      const headers = {};
+      const token = window.authManager ? window.authManager.getAccessToken() : null;
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      document.getElementById('story-error').style.display = 'none';
+      document.getElementById('story-loading').style.display = 'block';
+
+      try {
+        const res = await fetch(`${API_BASE}/experiences/${encodeURIComponent(id)}`, { headers });
+        if (res.status === 404 || res.status === 400) {
+          showError('Story Not Found', 'This story does not exist or is not publicly available.', '🔍');
+          return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        const story = data.experience;
+        const related = data.related || [];
+
+        document.title = `${story.title} — MingalarMate`;
+        document.getElementById('st-category').textContent = story.category;
+        document.getElementById('st-language').textContent = LANG_LABELS[story.language] || story.language;
+        const pubDate = formatDate(story.published_at || story.created_at);
+        document.getElementById('st-date').textContent = pubDate ? `📅 ${pubDate}` : '';
+        document.getElementById('st-title').textContent = story.title;
+
+        const statusNote = document.getElementById('story-status-note');
+        if (story.status !== 'published') {
+          statusNote.textContent = `ℹ️ Preview Mode — This story is currently "${story.status}" and is only visible to the author and administrators.`;
+          statusNote.style.display = 'block';
+        } else {
+          statusNote.style.display = 'none';
+        }
+
+        const authLink = document.getElementById('st-author-link');
+        authLink.textContent = story.author_name || 'MingalarMate Student';
+        authLink.href = story.author_id ? `profile.html?id=${encodeURIComponent(story.author_id)}` : '#';
+        document.getElementById('st-author-uni').textContent = story.author_university ? ` • ${story.author_university}` : '';
+        document.getElementById('st-counts').textContent = `❤️ ${Number(story.likes_count || 0)} • 💬 ${Number(story.comments_count || 0)}`;
+
+        const coverEl = document.getElementById('st-cover');
+        if (story.cover_image_url) {
+          coverEl.src = story.cover_image_url;
+          coverEl.alt = story.title;
+          coverEl.style.display = 'block';
+        } else {
+          coverEl.style.display = 'none';
+        }
+
+        document.getElementById('st-summary').textContent = story.summary || '';
+        document.getElementById('st-body').innerHTML = renderSafeContent(story.content);
+
+        const gallery = document.getElementById('st-gallery');
+        const extras = Array.isArray(story.additional_images) ? story.additional_images : [];
+        if (extras.length > 0) {
+          gallery.innerHTML = extras.map((u, i) => `<img src="${escapeHtml(u)}" alt="Story image ${i + 1}" loading="lazy">`).join('');
+          gallery.style.display = 'grid';
+        } else {
+          gallery.style.display = 'none';
+        }
+
+        const relSec = document.getElementById('related-section');
+        if (related.length > 0) {
+          document.getElementById('related-grid').innerHTML = related.map(r => `
+            <article class="card" style="display:flex; flex-direction:column;">
+              <span class="badge" style="font-size:0.7rem; align-self:start; margin-bottom:0.35rem;">${escapeHtml(r.category)}</span>
+              <h3 style="font-size:1rem; margin-bottom:0.35rem;">${escapeHtml(r.title)}</h3>
+              <p style="font-size:0.85rem; color:var(--color-text-muted); flex-grow:1;">${escapeHtml(r.summary)}</p>
+              <a href="experience-detail.html?id=${encodeURIComponent(r.id)}" class="btn btn-secondary" style="margin-top:0.5rem; font-size:0.8rem; padding:0.3rem 0.7rem;">Read More →</a>
+            </article>
+          `).join('');
+          relSec.style.display = 'block';
+        } else {
+          relSec.style.display = 'none';
+        }
+
+        document.getElementById('story-loading').style.display = 'none';
+        document.getElementById('story-article').style.display = 'block';
+      } catch (e) {
+        showError('Unable to Load Story', 'Could not fetch this student experience from the server. Please try again.');
+      }
+    }
+
+    document.getElementById('btn-share-story').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        const btn = document.getElementById('btn-share-story');
+        btn.textContent = '✅ Link Copied!';
+        setTimeout(() => { btn.textContent = '🔗 Share Link'; }, 2000);
+      } catch (e) {
+        prompt('Copy this link:', window.location.href);
+      }
+    });
+
+    document.getElementById('btn-retry-story').addEventListener('click', loadStoryDetail);
+    loadStoryDetail();
+  </script>
+</body>
+</html>

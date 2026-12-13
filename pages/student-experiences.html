@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Student Experiences on MingalarMate: read real personal stories, tips, and journeys shared by Myanmar and international students in Taiwan.">
+  <title>Student Experiences — MingalarMate</title>
+  <link rel="stylesheet" href="../assets/css/style.css?v=2.2">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg">
+  <style>
+    .exp-disclaimer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      background: #FFF8EB;
+      color: #7A4B00;
+      border: 1px solid #F3C97E;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .exp-card-cover {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      margin-bottom: var(--space-sm);
+      background: var(--color-surface-subtle);
+      display: block;
+    }
+    .exp-featured-strip {
+      background: linear-gradient(135deg, #FFF8F2 0%, #FFFFFF 100%);
+      border: 1px solid #F0D9C8;
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+    .exp-controls-box {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+      box-shadow: var(--shadow-sm);
+    }
+    .exp-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin-bottom: var(--space-md);
+    }
+    .exp-input, .exp-select {
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: #FFFFFF;
+      color: var(--color-text);
+    }
+    .exp-input { flex: 1; min-width: 220px; }
+    .exp-cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .exp-cat-pill {
+      padding: 0.35rem 0.8rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .exp-cat-pill.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      border-color: var(--color-primary);
+      font-weight: 600;
+    }
+    .exp-pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: var(--space-2xl);
+    }
+    .exp-author-link {
+      color: var(--color-primary-dark);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .exp-author-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Shared Site Header -->
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="../index.html" class="site-brand" aria-label="MingalarMate Home">
+        <img src="../assets/images/logo.svg" alt="" class="brand-icon" width="36" height="36">
+        <span class="brand-text">
+          <span class="brand-title">MingalarMate</span>
+          <span class="brand-subtitle">Student Experiences</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-icon"></span>
+      </button>
+
+      <nav id="primary-navigation" class="site-nav" aria-label="Main menu">
+        <ul class="nav-list">
+          <li><a href="../index.html" class="nav-link" data-i18n="nav.home">Home</a></li>
+          <li><a href="study-in-taiwan.html" class="nav-link" data-i18n="nav.study">Study</a></li>
+          <li><a href="living-in-taiwan.html" class="nav-link" data-i18n="nav.living">Living</a></li>
+          <li><a href="part-time-jobs.html" class="nav-link" data-i18n="nav.jobs">Jobs</a></li>
+          <li><a href="about.html" class="nav-link" data-i18n="nav.about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <!-- Page Header Banner -->
+    <header class="page-banner">
+      <div class="container page-banner-content">
+        <span class="badge badge-accent" data-i18n="experiences.badge">Community Stories</span>
+        <h1 class="page-title" data-i18n="experiences.title">Student Experiences</h1>
+        <p class="page-lead">
+          Real stories, practical advice, and personal journeys shared by Myanmar and international students in Taiwan. Separate from the official Information Center — every story is reviewed before publication.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--space-md); align-items: center;">
+          <a href="submit-experience.html" id="btn-share-experience" class="btn btn-primary">✍️ Share Your Experience</a>
+          <a href="my-experiences.html" class="btn btn-secondary">📚 My Stories</a>
+          <a href="information-center.html" class="btn btn-secondary">🏛️ Official Information Center</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="container section">
+      <!-- Featured Stories Section (Hidden automatically if none are featured) -->
+      <section id="featured-section" class="exp-featured-strip" style="display: none;" aria-label="Featured Student Stories">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: var(--space-md);">
+          <h2 style="font-size: 1.25rem; margin: 0; color: var(--color-primary-dark);">⭐ Featured Stories</h2>
+          <span class="exp-disclaimer-pill">Personal Experience — Not Official Advice</span>
+        </div>
+        <div id="featured-grid" class="grid-3"></div>
+      </section>
+
+      <!-- Search, Language, Sort & Category Controls -->
+      <section class="exp-controls-box" aria-label="Search and filter stories">
+        <div class="exp-filter-row">
+          <input type="search" id="exp-search-input" class="exp-input" placeholder="🔍 Search stories by title, topic, or keyword...">
+          <select id="exp-lang-select" class="exp-select" aria-label="Filter by story language">
+            <option value="all">All Languages</option>
+            <option value="en">English</option>
+            <option value="my">မြန်မာ (Burmese)</option>
+            <option value="zh-TW">繁體中文 (Traditional Chinese)</option>
+          </select>
+          <select id="exp-sort-select" class="exp-select" aria-label="Sort stories">
+            <option value="latest">🕒 Latest Stories</option>
+            <option value="popular">❤️ Most Liked</option>
+            <option value="commented">💬 Most Commented</option>
+            <option value="oldest">📅 Oldest First</option>
+          </select>
+          <button type="button" id="btn-search-go" class="btn btn-primary" style="padding: 0.55rem 1.1rem;">Search</button>
+        </div>
+
+        <div id="exp-category-pills" class="exp-cat-pills" role="group" aria-label="Story categories">
+          <button type="button" class="exp-cat-pill active" data-cat="all">All Categories</button>
+          <button type="button" class="exp-cat-pill" data-cat="University Life">University Life</button>
+          <button type="button" class="exp-cat-pill" data-cat="Scholarships">Scholarships</button>
+          <button type="button" class="exp-cat-pill" data-cat="University Applications">University Applications</button>
+          <button type="button" class="exp-cat-pill" data-cat="Part-time Jobs">Part-time Jobs</button>
+          <button type="button" class="exp-cat-pill" data-cat="Accommodation">Accommodation</button>
+          <button type="button" class="exp-cat-pill" data-cat="Learning Chinese">Learning Chinese</button>
+          <button type="button" class="exp-cat-pill" data-cat="Taiwan Culture">Taiwan Culture</button>
+          <button type="button" class="exp-cat-pill" data-cat="Daily Life">Daily Life</button>
+          <button type="button" class="exp-cat-pill" data-cat="Student Activities">Student Activities</button>
+          <button type="button" class="exp-cat-pill" data-cat="Personal Journey">Personal Journey</button>
+          <button type="button" class="exp-cat-pill" data-cat="Other">Other</button>
+        </div>
+      </section>
+
+      <!-- Stories Grid -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); flex-wrap: wrap; gap: 0.5rem;">
+        <h2 id="exp-list-heading" style="margin: 0;">Latest Student Stories</h2>
+        <span id="exp-count-label" style="font-size: 0.85rem; color: var(--color-text-muted);"></span>
+      </div>
+
+      <div id="exp-grid" class="grid-3">
+        <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem; color: var(--color-text-muted);">
+          Loading student experiences...
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div id="exp-pagination" class="exp-pagination" style="display: none;">
+        <button type="button" id="btn-prev-page" class="btn btn-secondary">← Previous</button>
+        <span id="page-indicator" style="font-size: 0.9rem; font-weight: 600;"></span>
+        <button type="button" id="btn-next-page" class="btn btn-secondary">Next →</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Shared Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3>
+            <img src="../assets/images/logo.svg" alt="" width="24" height="24" style="filter: brightness(1.2);">
+            MingalarMate
+          </h3>
+          <p class="footer-desc">
+            A welcoming student guide dedicated to helping Myanmar and international students thrive during their academic journey and everyday life in Taiwan.
+          </p>
+        </div>
+        <div>
+          <h4 class="footer-heading" data-i18n="footer.guidesHeading">Website Guides</h4>
+          <ul class="footer-links">
+            <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+            <li><a href="information-center.html" data-i18n="sidebar.infoCenter">Information Center</a></li>
+            <li><a href="student-experiences.html" data-i18n="sidebar.experiences">Student Experiences</a></li>
+            <li><a href="community-forum.html" data-i18n="sidebar.forum">Community Forum</a></li>
+            <li><a href="events.html" data-i18n="sidebar.events">Campus Events</a></li>
+            <li><a href="study-in-taiwan.html" data-i18n="home.cardStudyTitle">Study in Taiwan</a></li>
+            <li><a href="living-in-taiwan.html" data-i18n="home.cardLivingTitle">Living in Taiwan</a></li>
+            <li><a href="part-time-jobs.html" data-i18n="home.cardJobsTitle">Part-time Jobs</a></li>
+            <li><a href="about.html" data-i18n="home.cardAboutTitle">About MingalarMate</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-heading" data-i18n="footer.portalsHeading">Official Portals</h4>
+          <ul class="footer-links">
+            <li><a href="https://www.studyintaiwan.org" target="_blank" rel="noopener noreferrer">Study in Taiwan ↗</a></li>
+            <li><a href="https://english.moe.gov.tw" target="_blank" rel="noopener noreferrer">Ministry of Education (MOE) ↗</a></li>
+            <li><a href="https://www.immigration.gov.tw" target="_blank" rel="noopener noreferrer">National Immigration Agency (NIA) ↗</a></li>
+            <li><a href="https://ezwp.wda.gov.tw" target="_blank" rel="noopener noreferrer">EZ Work Taiwan (Work Permits) ↗</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>&copy; <span id="current-year">2026</span> MingalarMate. Independent Student Information Project.</div>
+        <div class="footer-disclaimer">Student experiences reflect personal viewpoints and are not official legal or university advice.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/i18n.js?v=2.3"></script>
+  <script src="../assets/js/main.js?v=2.3"></script>
+  <script src="../assets/js/auth.js?v=2.3"></script>
+  <script src="../assets/js/chat.js?v=2.3"></script>
+
+  <script>
+    const API_BASE = window.MINGALARMATE_API_URL || '';
+    const LANG_LABELS = { en: 'English', my: 'မြန်မာ', 'zh-TW': '繁體中文' };
+
+    let currentCategory = 'all';
+    let currentLanguage = 'all';
+    let currentSort = 'latest';
+    let currentSearch = '';
+    let currentPage = 1;
+    let totalPages = 1;
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      const dt = new Date(iso);
+      if (isNaN(dt.getTime())) return '';
+      return dt.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function buildStoryCardHTML(story) {
+      const detailUrl = `experience-detail.html?id=${encodeURIComponent(story.id)}`;
+      const profileUrl = story.author_id ? `profile.html?id=${encodeURIComponent(story.author_id)}` : '#';
+      const coverHTML = story.cover_image_url
+        ? `<img src="${escapeHtml(story.cover_image_url)}" alt="${escapeHtml(story.title)}" class="exp-card-cover" loading="lazy" onerror="this.style.display='none'">`
+        : '';
+      const langBadge = LANG_LABELS[story.language] || story.language;
+      const pubDate = formatDate(story.published_at || story.created_at);
+
+      return `
+        <article class="card" style="display: flex; flex-direction: column;">
+          ${coverHTML}
+          <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: var(--space-xs); align-items: center;">
+            <span class="badge" style="font-size: 0.72rem;">${escapeHtml(story.category)}</span>
+            <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: var(--color-surface-subtle); border: 1px solid var(--color-border);">${escapeHtml(langBadge)}</span>
+          </div>
+          <div style="margin-bottom: 0.4rem;">
+            <span class="exp-disclaimer-pill">Personal Experience — Not Official Advice</span>
+          </div>
+          <h3 class="card-title" style="font-size: 1.12rem; margin-bottom: 0.35rem;">
+            <a href="${detailUrl}" style="color: inherit; text-decoration: none;">${escapeHtml(story.title)}</a>
+          </h3>
+          <p class="card-text" style="font-size: 0.88rem; margin-bottom: var(--space-md); flex-grow: 1;">${escapeHtml(story.summary)}</p>
+          <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 0.65rem; display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between;">
+            <span>By <a href="${profileUrl}" class="exp-author-link">${escapeHtml(story.author_name)}</a></span>
+            <span>${pubDate ? '📅 ' + escapeHtml(pubDate) : ''}</span>
+          </div>
+          <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+            <div style="display: flex; gap: 0.65rem; font-size: 0.8rem; color: var(--color-text-muted);">
+              <span>❤️ ${Number(story.likes_count || 0)}</span>
+              <span>💬 ${Number(story.comments_count || 0)}</span>
+            </div>
+            <a href="${detailUrl}" class="btn btn-secondary" style="padding: 0.35rem 0.8rem; font-size: 0.82rem;">Read More →</a>
+          </div>
+        </article>
+      `;
+    }
+
+    async function loadFeatured() {
+      if (!API_BASE) return;
+      try {
+        const res = await fetch(`${API_BASE}/experiences?featured=true&limit=3`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = data.experiences || [];
+        const sec = document.getElementById('featured-section');
+        if (items.length > 0) {
+          document.getElementById('featured-grid').innerHTML = items.map(buildStoryCardHTML).join('');
+          sec.style.display = 'block';
+        } else {
+          sec.style.display = 'none';
+        }
+      } catch (e) {
+        // Non-blocking
+      }
+    }
+
+    async function loadExperiences() {
+      const grid = document.getElementById('exp-grid');
+      const pag = document.getElementById('exp-pagination');
+      const countLbl = document.getElementById('exp-count-label');
+
+      grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem; color: var(--color-text-muted);">Loading student experiences...</div>';
+      pag.style.display = 'none';
+
+      if (!API_BASE) {
+        grid.innerHTML = '<div class="card" style="grid-column: 1 / -1; text-align: center; padding: 2rem;">Backend API URL is not configured for this environment.</div>';
+        return;
+      }
+
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: '9',
+        sort: currentSort
+      });
+      if (currentCategory !== 'all') params.set('category', currentCategory);
+      if (currentLanguage !== 'all') params.set('language', currentLanguage);
+      if (currentSearch) params.set('q', currentSearch);
+
+      try {
+        const res = await fetch(`${API_BASE}/experiences?${params.toString()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const stories = data.experiences || [];
+        totalPages = data.total_pages || 1;
+        const total = data.total || 0;
+
+        countLbl.textContent = `${total} published ${total === 1 ? 'story' : 'stories'}`;
+
+        if (stories.length === 0) {
+          grid.innerHTML = `
+            <div class="card" style="grid-column: 1 / -1; text-align: center; padding: var(--space-2xl);">
+              <div style="font-size: 2.4rem; margin-bottom: 0.5rem;">📝</div>
+              <h3 style="margin-bottom: 0.4rem;">No Published Stories Yet</h3>
+              <p style="color: var(--color-text-muted); max-width: 480px; margin: 0 auto var(--space-lg) auto;">
+                Be the first student to share your real experience about studying, living, or working in Taiwan!
+              </p>
+              <a href="submit-experience.html" class="btn btn-primary">✍️ Share Your Experience</a>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = stories.map(buildStoryCardHTML).join('');
+
+        if (totalPages > 1) {
+          document.getElementById('page-indicator').textContent = `Page ${currentPage} of ${totalPages}`;
+          document.getElementById('btn-prev-page').disabled = currentPage <= 1;
+          document.getElementById('btn-next-page').disabled = currentPage >= totalPages;
+          pag.style.display = 'flex';
+        }
+      } catch (e) {
+        countLbl.textContent = '';
+        grid.innerHTML = `
+          <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
+            <div style="font-size: 2rem; margin-bottom: 0.4rem;">⚠️</div>
+            <h3>Unable to Load Student Experiences</h3>
+            <p style="color: var(--color-text-muted); margin-bottom: 1rem;">Please check your connection and try again.</p>
+            <button type="button" id="btn-retry-exp" class="btn btn-primary">Try Again</button>
+          </div>
+        `;
+        const btn = document.getElementById('btn-retry-exp');
+        if (btn) btn.addEventListener('click', loadExperiences);
+      }
+    }
+
+    document.querySelectorAll('.exp-cat-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.exp-cat-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCategory = btn.getAttribute('data-cat');
+        currentPage = 1;
+        loadExperiences();
+      });
+    });
+
+    document.getElementById('exp-lang-select').addEventListener('change', (e) => {
+      currentLanguage = e.target.value;
+      currentPage = 1;
+      loadExperiences();
+    });
+
+    document.getElementById('exp-sort-select').addEventListener('change', (e) => {
+      currentSort = e.target.value;
+      const headings = {
+        latest: 'Latest Student Stories',
+        popular: 'Most Liked Student Stories',
+        commented: 'Most Discussed Student Stories',
+        oldest: 'Earliest Student Stories'
+      };
+      document.getElementById('exp-list-heading').textContent = headings[currentSort] || 'Student Stories';
+      currentPage = 1;
+      loadExperiences();
+    });
+
+    document.getElementById('btn-search-go').addEventListener('click', () => {
+      currentSearch = document.getElementById('exp-search-input').value.trim();
+      currentPage = 1;
+      loadExperiences();
+    });
+
+    document.getElementById('exp-search-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        currentSearch = e.target.value.trim();
+        currentPage = 1;
+        loadExperiences();
+      }
+    });
+
+    document.getElementById('btn-prev-page').addEventListener('click', () => {
+      if (currentPage > 1) { currentPage--; loadExperiences(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+
+    document.getElementById('btn-next-page').addEventListener('click', () => {
+      if (currentPage < totalPages) { currentPage++; loadExperiences(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+
+    loadFeatured();
+    loadExperiences();
+  </script>
+</body>
+</html>

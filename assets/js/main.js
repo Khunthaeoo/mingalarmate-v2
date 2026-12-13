@@ -140,6 +140,10 @@ function initSidebarDrawer() {
           <span class="sidebar-link-icon">📚</span>
           <span data-i18n="sidebar.infoCenter">Information Center</span>
         </a>
+        <a href="${pageLink('student-experiences.html')}" class="sidebar-link ${currentPath.includes('student-experiences.html') || currentPath.includes('experience-detail.html') || currentPath.includes('submit-experience.html') ? 'active' : ''}">
+          <span class="sidebar-link-icon">✍️</span>
+          <span data-i18n="sidebar.experiences">Student Experiences</span>
+        </a>
         <a href="${pageLink('community-forum.html')}" class="sidebar-link ${currentPath.includes('community-forum.html') ? 'active' : ''}">
           <span class="sidebar-link-icon">💬</span>
           <span data-i18n="sidebar.forum">Community Forum</span>
@@ -169,6 +173,10 @@ function initSidebarDrawer() {
           <span class="sidebar-link-icon">📊</span>
           <span data-i18n="sidebar.myActivity">My Activity</span>
         </a>
+        <a href="${pageLink('my-experiences.html')}" class="sidebar-link sidebar-auth-only ${currentPath.includes('my-experiences.html') ? 'active' : ''}" style="display: none;">
+          <span class="sidebar-link-icon">📝</span>
+          <span data-i18n="sidebar.myExperiences">My Experiences</span>
+        </a>
 
         <!-- Section 3: Administration (Strictly Admin Only) -->
         <div class="sidebar-admin-only" style="display: none;">
@@ -196,6 +204,10 @@ function initSidebarDrawer() {
           <a href="${pageLink('admin.html')}?tab=tab-feedback" class="sidebar-link ${isAdminPage && activeTabParam === 'tab-feedback' ? 'active' : ''}">
             <span class="sidebar-link-icon">💬</span>
             <span data-i18n="sidebar.feedbackManagement">Feedback Management</span>
+          </a>
+          <a href="${pageLink('admin.html')}?tab=tab-experiences" class="sidebar-link ${isAdminPage && activeTabParam === 'tab-experiences' ? 'active' : ''}">
+            <span class="sidebar-link-icon">✍️</span>
+            <span data-i18n="sidebar.experienceManagement">Student Experience Management</span>
           </a>
         </div>
 

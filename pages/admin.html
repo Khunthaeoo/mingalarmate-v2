@@ -286,6 +286,9 @@
           <button class="admin-tab" data-tab="tab-feedback">
             💬 <span data-i18n="admin.tabFeedback">Feedback &amp; Reviews</span>
           </button>
+          <button class="admin-tab" data-tab="tab-experiences">
+            ✍️ <span data-i18n="admin.tabExperiences">Student Experiences</span>
+          </button>
         </div>
 
         <!-- =================================================================== -->
@@ -649,6 +652,56 @@
           </div>
         </section>
 
+        <!-- =================================================================== -->
+        <!-- TAB 6: Student Experience Management (Phase 1 Moderation)           -->
+        <!-- =================================================================== -->
+        <section id="tab-experiences" class="admin-tab-content" style="display: none;">
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+              <div>
+                <h3 style="margin: 0;">✍️ Student Experience Management</h3>
+                <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: var(--color-text-muted);">
+                  Review student story submissions and revisions. Approve to publish, reject with mandatory feedback, feature, or archive.
+                </p>
+              </div>
+              <button id="btn-refresh-experiences" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">🔄 Refresh</button>
+            </div>
+
+            <div class="toolbar-container">
+              <div class="toolbar-filters">
+                <input type="text" id="admin-exp-search" class="toolbar-input" placeholder="🔍 Search title or summary...">
+                <select id="admin-exp-status" class="toolbar-select">
+                  <option value="all">All Statuses</option>
+                  <option value="pending_review" selected>Pending Review</option>
+                  <option value="published">Published</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="draft">Draft</option>
+                  <option value="archived">Archived</option>
+                </select>
+              </div>
+              <span id="admin-exp-total" style="font-size: 0.84rem; color: var(--color-text-muted); font-weight: 600;"></span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Story Title</th>
+                    <th>Author</th>
+                    <th>Category &amp; Lang</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-exp-tbody">
+                  <tr><td colspan="6" style="text-align: center; color: var(--color-text-muted);">Select this tab to load submissions...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
       </div><!-- End of #admin-content-area -->
 
     </div><!-- End of .container.section -->
@@ -981,6 +1034,7 @@
         if (targetId === 'tab-articles') loadArticles();
         if (targetId === 'tab-pdf') loadDocuments();
         if (targetId === 'tab-feedback') loadFeedback();
+        if (targetId === 'tab-experiences') loadAdminExperiences();
       });
     });
 
@@ -2372,6 +2426,188 @@
         timeout = setTimeout(() => func.apply(this, args), wait);
       };
     }
+
+    // =========================================================================
+    // 6. Student Experience Management (Phase 1 Moderation)
+    // =========================================================================
+    let adminExperiencesCache = [];
+    let reviewingExperienceId = null;
+
+    async function loadAdminExperiences() {
+      const tbody = document.getElementById('admin-exp-tbody');
+      const totalEl = document.getElementById('admin-exp-total');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--color-text-muted);">Loading submissions...</td></tr>';
+
+      const token = getAdminToken();
+      if (!token) return;
+
+      const status = document.getElementById('admin-exp-status').value;
+      const search = document.getElementById('admin-exp-search').value.trim();
+      const params = new URLSearchParams({ status, limit: '50' });
+      if (search) params.set('search', search);
+
+      try {
+        const res = await fetch(`${API_BASE}/admin/experiences?${params.toString()}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        adminExperiencesCache = data.experiences || [];
+        totalEl.textContent = `${data.total || 0} submission(s)`;
+
+        if (adminExperiencesCache.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:1.5rem; color:var(--color-text-muted);">No student experiences match this filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = adminExperiencesCache.map(exp => {
+          const revBadge = exp.is_revision ? '<span class="badge" style="font-size:0.68rem; background:#EDE7F6; color:#4527A0; margin-left:4px;">Revision</span>' : '';
+          const featBadge = exp.is_featured ? '<span class="badge" style="font-size:0.68rem; background:#FFF8E1; color:#E65100; margin-left:4px;">⭐ Featured</span>' : '';
+          const updated = exp.updated_at ? new Date(exp.updated_at).toLocaleDateString() : '—';
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(exp.title)}</strong>${revBadge}${featBadge}
+                <div style="font-size:0.78rem; color:var(--color-text-muted); margin-top:2px;">${escapeHtml((exp.summary || '').slice(0, 90))}</div>
+              </td>
+              <td>
+                <div>${escapeHtml(exp.author_name)}</div>
+                <div style="font-size:0.75rem; color:var(--color-text-muted);">${escapeHtml(exp.author_email)}</div>
+              </td>
+              <td>
+                <div>${escapeHtml(exp.category)}</div>
+                <div style="font-size:0.75rem; color:var(--color-text-muted);">${escapeHtml(exp.language)}</div>
+              </td>
+              <td><span class="status-badge">${escapeHtml(exp.status)}</span></td>
+              <td style="font-size:0.82rem;">${escapeHtml(updated)}</td>
+              <td>
+                <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                  <button type="button" class="table-action-btn btn-review-exp" data-id="${escapeHtml(exp.id)}">👁️ Review</button>
+                  ${exp.status === 'published' ? `<button type="button" class="table-action-btn btn-feat-exp" data-id="${escapeHtml(exp.id)}" data-feat="${exp.is_featured ? '1' : '0'}">${exp.is_featured ? 'Unfeature' : '⭐ Feature'}</button>` : ''}
+                  ${exp.status === 'published' ? `<button type="button" class="table-action-btn btn-archive-exp" data-id="${escapeHtml(exp.id)}" style="color:#C62828;">📦 Archive</button>` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.btn-review-exp').forEach(btn => {
+          btn.addEventListener('click', () => openExperienceReviewModal(btn.getAttribute('data-id')));
+        });
+        tbody.querySelectorAll('.btn-feat-exp').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            const nextFeat = btn.getAttribute('data-feat') !== '1';
+            const res2 = await fetch(`${API_BASE}/admin/experiences/${encodeURIComponent(id)}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getAdminToken()}` },
+              body: JSON.stringify({ is_featured: nextFeat })
+            });
+            if (res2.ok) loadAdminExperiences();
+          });
+        });
+        tbody.querySelectorAll('.btn-archive-exp').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (!confirm('Archive this published story so it is removed from public listings?')) return;
+            const id = btn.getAttribute('data-id');
+            const res2 = await fetch(`${API_BASE}/admin/experiences/${encodeURIComponent(id)}/archive`, {
+              method: 'POST',
+              headers: { 'Authorization': `Bearer ${getAdminToken()}` }
+            });
+            if (res2.ok) loadAdminExperiences();
+          });
+        });
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#C62828;">Failed to load submissions: ${escapeHtml(e.message)}</td></tr>`;
+      }
+    }
+
+    function openExperienceReviewModal(expId) {
+      const exp = adminExperiencesCache.find(x => x.id === expId);
+      if (!exp) return;
+      reviewingExperienceId = exp.id;
+      let modal = document.getElementById('modal-exp-review');
+      if (!modal) {
+        const html = `
+          <div id="modal-exp-review" class="modal-overlay">
+            <div class="modal-box" style="max-width: 720px; width: 95%; max-height: 90vh; overflow-y: auto; padding: 1.5rem; border-radius: var(--radius-lg);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h3 id="rev-exp-title" style="margin:0;">Review Student Experience</h3>
+                <button type="button" id="btn-close-exp-review" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+              </div>
+              <div id="rev-exp-meta" style="font-size:0.84rem; color:var(--color-text-muted); margin-bottom:0.75rem;"></div>
+              <div id="rev-exp-summary" style="background:var(--color-surface-subtle); padding:0.75rem; border-radius:6px; margin-bottom:0.85rem; font-size:0.9rem;"></div>
+              <div id="rev-exp-content" style="white-space:pre-wrap; max-height:280px; overflow-y:auto; border:1px solid var(--color-border); padding:0.85rem; border-radius:6px; font-size:0.9rem; line-height:1.65; margin-bottom:1rem;"></div>
+              <div style="margin-bottom:0.85rem;">
+                <label style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:0.25rem;">Rejection Reason (required only if rejecting)</label>
+                <textarea id="rev-exp-reason" rows="2" placeholder="Explain clearly what the student should revise..." style="width:100%; padding:0.55rem; border:1px solid var(--color-border); border-radius:6px; font-family:inherit;"></textarea>
+              </div>
+              <div id="rev-exp-msg" style="display:none; padding:0.55rem 0.75rem; border-radius:6px; font-size:0.85rem; margin-bottom:0.75rem;"></div>
+              <div style="display:flex; justify-content:flex-end; gap:0.65rem; flex-wrap:wrap;">
+                <button type="button" id="btn-exp-reject" class="btn btn-secondary" style="color:#C62828; border-color:#FFCDD2;">❌ Reject with Feedback</button>
+                <button type="button" id="btn-exp-approve" class="btn btn-primary">✅ Approve &amp; Publish</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', html);
+        modal = document.getElementById('modal-exp-review');
+        document.getElementById('btn-close-exp-review').addEventListener('click', () => { modal.style.display = 'none'; });
+        document.getElementById('btn-exp-approve').addEventListener('click', async () => {
+          const msgEl = document.getElementById('rev-exp-msg');
+          const res = await fetch(`${API_BASE}/admin/experiences/${encodeURIComponent(reviewingExperienceId)}/approve`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${getAdminToken()}` }
+          });
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            msgEl.textContent = '⚠️ ' + (d.detail || 'Approve failed.');
+            msgEl.style.background = '#FFEBEE'; msgEl.style.color = '#B71C1C'; msgEl.style.display = 'block';
+            return;
+          }
+          modal.style.display = 'none';
+          loadAdminExperiences();
+        });
+        document.getElementById('btn-exp-reject').addEventListener('click', async () => {
+          const msgEl = document.getElementById('rev-exp-msg');
+          const reason = document.getElementById('rev-exp-reason').value.trim();
+          if (reason.length < 3) {
+            msgEl.textContent = '⚠️ Please provide a rejection explanation (at least 3 characters).';
+            msgEl.style.background = '#FFEBEE'; msgEl.style.color = '#B71C1C'; msgEl.style.display = 'block';
+            return;
+          }
+          const res = await fetch(`${API_BASE}/admin/experiences/${encodeURIComponent(reviewingExperienceId)}/reject`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getAdminToken()}` },
+            body: JSON.stringify({ rejection_reason: reason })
+          });
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            msgEl.textContent = '⚠️ ' + (d.detail || 'Reject failed.');
+            msgEl.style.background = '#FFEBEE'; msgEl.style.color = '#B71C1C'; msgEl.style.display = 'block';
+            return;
+          }
+          modal.style.display = 'none';
+          loadAdminExperiences();
+        });
+      }
+
+      document.getElementById('rev-exp-title').textContent = (exp.is_revision ? '[Revision] ' : '') + exp.title;
+      document.getElementById('rev-exp-meta').textContent = `Author: ${exp.author_name} (${exp.author_email}) • Category: ${exp.category} • Language: ${exp.language} • Status: ${exp.status}`;
+      document.getElementById('rev-exp-summary').textContent = exp.summary || '';
+      document.getElementById('rev-exp-content').textContent = exp.content || '';
+      document.getElementById('rev-exp-reason').value = exp.rejection_reason || '';
+      document.getElementById('rev-exp-msg').style.display = 'none';
+      modal.style.display = 'flex';
+    }
+
+    const expStatusSel = document.getElementById('admin-exp-status');
+    const expSearchInp = document.getElementById('admin-exp-search');
+    const expRefreshBtn = document.getElementById('btn-refresh-experiences');
+    if (expStatusSel) expStatusSel.addEventListener('change', loadAdminExperiences);
+    if (expSearchInp) expSearchInp.addEventListener('input', debounce(loadAdminExperiences, 350));
+    if (expRefreshBtn) expRefreshBtn.addEventListener('click', loadAdminExperiences);
 
     // Initialization
     document.addEventListener('DOMContentLoaded', () => {

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Share your personal student experience in Taiwan with the MingalarMate community.">
+  <title>Share Your Experience — MingalarMate</title>
+  <link rel="stylesheet" href="../assets/css/style.css?v=2.2">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg">
+  <style>
+    .submit-shell { max-width: 820px; margin: 0 auto; }
+    .form-field { margin-bottom: var(--space-md); }
+    .form-label { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; }
+    .char-counter { font-size: 0.78rem; color: var(--color-text-muted); font-weight: 400; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #FFFFFF;
+      color: var(--color-text);
+    }
+    .form-textarea { min-height: 240px; resize: vertical; line-height: 1.7; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+    .img-preview-box {
+      margin-top: 0.5rem;
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .img-preview-thumb {
+      width: 140px;
+      height: 92px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+    }
+    .preview-pane {
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      line-height: 1.8;
+    }
+    .alert-box {
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: var(--space-md);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .alert-error { background: #FFEBEE; color: #B71C1C; border: 1px solid #FFCDD2; }
+    .alert-success { background: #E8F5E9; color: #1B5E20; border: 1px solid #C8E6C9; }
+    .alert-info { background: var(--color-info-bg); color: var(--color-info-text); border: 1px solid var(--color-info-border); }
+    @media (max-width: 640px) { .form-grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="../index.html" class="site-brand" aria-label="MingalarMate Home">
+        <img src="../assets/images/logo.svg" alt="" class="brand-icon" width="36" height="36">
+        <span class="brand-text">
+          <span class="brand-title">MingalarMate</span>
+          <span class="brand-subtitle">Share Experience</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-icon"></span>
+      </button>
+      <nav id="primary-navigation" class="site-nav" aria-label="Main menu">
+        <ul class="nav-list">
+          <li><a href="../index.html" class="nav-link" data-i18n="nav.home">Home</a></li>
+          <li><a href="study-in-taiwan.html" class="nav-link" data-i18n="nav.study">Study</a></li>
+          <li><a href="living-in-taiwan.html" class="nav-link" data-i18n="nav.living">Living</a></li>
+          <li><a href="part-time-jobs.html" class="nav-link" data-i18n="nav.jobs">Jobs</a></li>
+          <li><a href="about.html" class="nav-link" data-i18n="nav.about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <header class="page-banner">
+      <div class="container page-banner-content">
+        <span class="badge">Student Contributor</span>
+        <h1 class="page-title" id="submit-page-title">Share Your Experience</h1>
+        <p class="page-lead">
+          Help fellow Myanmar and international students by sharing your real story in English, Burmese, or Traditional Chinese. All stories are reviewed by an administrator before publication.
+        </p>
+      </div>
+    </header>
+
+    <div class="container section">
+      <div class="submit-shell">
+        <div style="margin-bottom: var(--space-md); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+          <a href="student-experiences.html" style="font-weight: 600; color: var(--color-primary-dark); text-decoration: none;">← Back to Student Experiences</a>
+          <a href="my-experiences.html" style="font-weight: 600; color: var(--color-accent-dark); text-decoration: none;">📚 View My Stories</a>
+        </div>
+
+        <!-- Auth Guard -->
+        <div id="submit-auth-guard" class="card" style="display: none; text-align: center; padding: var(--space-2xl);">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔐</div>
+          <h2>Sign In to Share Your Experience</h2>
+          <p style="color: var(--color-text-muted); margin-bottom: var(--space-lg);">
+            You need a MingalarMate student account to write drafts and submit stories for review.
+          </p>
+          <button type="button" id="btn-submit-signin" class="btn btn-primary">🔑 Sign In / Create Account</button>
+        </div>
+
+        <!-- Form Card -->
+        <div id="submit-form-card" class="card" style="display: none; padding: var(--space-xl);">
+          <div id="revision-notice" class="alert-box alert-info"></div>
+          <div id="submit-alert" class="alert-box"></div>
+
+          <form id="experience-form" novalidate>
+            <div class="form-field">
+              <label class="form-label" for="exp-title">
+                <span>Story Title *</span>
+                <span class="char-counter" id="cnt-title">0 / 150</span>
+              </label>
+              <input type="text" id="exp-title" class="form-input" maxlength="150" required placeholder="e.g. My First Semester at NCNU: Dorm Life & Making Friends">
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label class="form-label" for="exp-category"><span>Category *</span></label>
+                <select id="exp-category" class="form-select" required>
+                  <option value="">-- Choose a Category --</option>
+                  <option value="University Life">University Life</option>
+                  <option value="Scholarships">Scholarships</option>
+                  <option value="University Applications">University Applications</option>
+                  <option value="Part-time Jobs">Part-time Jobs</option>
+                  <option value="Accommodation">Accommodation</option>
+                  <option value="Learning Chinese">Learning Chinese</option>
+                  <option value="Taiwan Culture">Taiwan Culture</option>
+                  <option value="Daily Life">Daily Life</option>
+                  <option value="Student Activities">Student Activities</option>
+                  <option value="Personal Journey">Personal Journey</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="exp-language"><span>Content Language *</span></label>
+                <select id="exp-language" class="form-select" required>
+                  <option value="en">English</option>
+                  <option value="my">မြန်မာ (Burmese)</option>
+                  <option value="zh-TW">繁體中文 (Traditional Chinese)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="exp-summary">
+                <span>Short Description / Summary *</span>
+                <span class="char-counter" id="cnt-summary">0 / 300</span>
+              </label>
+              <textarea id="exp-summary" class="form-input" rows="3" maxlength="300" required placeholder="A brief 1-2 sentence overview shown on story cards..."></textarea>
+            </div>
+
+            <!-- Cover Image Upload -->
+            <div class="form-field">
+              <label class="form-label" for="exp-cover-file">
+                <span>Cover Image (Optional — JPG, PNG, WebP, max 5 MB)</span>
+              </label>
+              <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center;">
+                <input type="file" id="exp-cover-file" accept="image/jpeg,image/png,image/webp" style="font-size: 0.85rem;">
+                <button type="button" id="btn-remove-cover" class="btn btn-secondary" style="display: none; padding: 0.3rem 0.7rem; font-size: 0.8rem;">Remove Cover</button>
+              </div>
+              <div id="cover-upload-status" style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.3rem;"></div>
+              <div id="cover-preview-wrap" class="img-preview-box"></div>
+            </div>
+
+            <!-- Additional Images Upload -->
+            <div class="form-field">
+              <label class="form-label" for="exp-extra-file">
+                <span>Additional Story Photos (Optional — up to 5 images, max 5 MB each)</span>
+              </label>
+              <input type="file" id="exp-extra-file" accept="image/jpeg,image/png,image/webp" style="font-size: 0.85rem;">
+              <div id="extra-upload-status" style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.3rem;"></div>
+              <div id="extra-preview-wrap" class="img-preview-box"></div>
+            </div>
+
+            <!-- Full Story Content + Preview Toggle -->
+            <div class="form-field">
+              <div class="form-label">
+                <label for="exp-content">Full Story Content * <span style="font-weight: 400; font-size: 0.8rem; color: var(--color-text-muted);">(Supports ## headings, - lists, **bold**, and https:// links)</span></label>
+                <span class="char-counter" id="cnt-content">0 / 20,000</span>
+              </div>
+              <div style="display: flex; gap: 0.5rem; margin-bottom: 0.45rem;">
+                <button type="button" id="btn-mode-write" class="btn btn-primary" style="padding: 0.3rem 0.8rem; font-size: 0.82rem;">Write</button>
+                <button type="button" id="btn-mode-preview" class="btn btn-secondary" style="padding: 0.3rem 0.8rem; font-size: 0.82rem;">Preview</button>
+              </div>
+              <textarea id="exp-content" class="form-textarea" maxlength="20000" required placeholder="Share your real experience, challenges you faced, tips you wish you knew earlier, and encouragement for fellow students..."></textarea>
+              <div id="exp-preview-pane" class="preview-pane" style="display: none;"></div>
+            </div>
+
+            <!-- Author Confirmation Checkbox -->
+            <div class="form-field" style="background: var(--color-warning-bg); border: 1px solid var(--color-warning-border); border-radius: var(--radius-sm); padding: 0.85rem 1rem;">
+              <label style="display: flex; gap: 0.65rem; align-items: flex-start; cursor: pointer; font-size: 0.88rem; color: var(--color-warning-text);">
+                <input type="checkbox" id="exp-confirm" style="margin-top: 0.25rem; width: 18px; height: 18px;">
+                <span>I confirm that this is my own experience or that I have permission to share this content. I understand that my story will be reviewed before publication.</span>
+              </label>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: flex-end; margin-top: var(--space-lg);">
+              <a href="student-experiences.html" class="btn btn-secondary">Cancel</a>
+              <button type="button" id="btn-save-draft" class="btn btn-secondary">💾 Save as Draft</button>
+              <button type="button" id="btn-submit-review" class="btn btn-primary">🚀 Submit for Review</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+        <div>&copy; <span id="current-year">2026</span> MingalarMate. Independent Student Information Project.</div>
+        <div class="footer-disclaimer">Personal stories are reviewed before publication and do not constitute official advice.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/i18n.js?v=2.3"></script>
+  <script src="../assets/js/main.js?v=2.3"></script>
+  <script src="../assets/js/auth.js?v=2.3"></script>
+  <script src="../assets/js/chat.js?v=2.3"></script>
+
+  <script>
+    const API_BASE = window.MINGALARMATE_API_URL || '';
+    const urlParams = new URLSearchParams(window.location.search);
+    const editId = (urlParams.get('edit') || '').trim();
+
+    let editingStory = null;
+    let coverImageUrl = null;
+    let coverImagePath = null;
+    let additionalImages = [];
+    let isSaving = false;
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function renderSafePreview(raw) {
+      const text = (raw || '').replace(/\r\n/g, '\n').trim();
+      if (!text) return '<p style="color: var(--color-text-muted);">Nothing to preview yet.</p>';
+      return text.split(/\n\n+/).map(block => {
+        const safe = escapeHtml(block)
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+          .replace(/(^|[\s(>])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>')
+          .replace(/\n/g, '<br>');
+        return `<p>${safe}</p>`;
+      }).join('');
+    }
+
+    function getAuthHeaders(isJson = true) {
+      const token = window.authManager ? window.authManager.getAccessToken() : null;
+      const h = {};
+      if (isJson) h['Content-Type'] = 'application/json';
+      if (token) h['Authorization'] = `Bearer ${token}`;
+      return h;
+    }
+
+    function showAlert(msg, type = 'error') {
+      const box = document.getElementById('submit-alert');
+      if (!msg) { box.style.display = 'none'; return; }
+      box.className = `alert-box alert-${type}`;
+      box.textContent = msg;
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function updateCounters() {
+      document.getElementById('cnt-title').textContent = `${document.getElementById('exp-title').value.length} / 150`;
+      document.getElementById('cnt-summary').textContent = `${document.getElementById('exp-summary').value.length} / 300`;
+      document.getElementById('cnt-content').textContent = `${document.getElementById('exp-content').value.length.toLocaleString()} / 20,000`;
+    }
+
+    function renderCoverPreview() {
+      const wrap = document.getElementById('cover-preview-wrap');
+      const rmBtn = document.getElementById('btn-remove-cover');
+      if (coverImageUrl) {
+        wrap.innerHTML = `<img src="${escapeHtml(coverImageUrl)}" alt="Cover preview" class="img-preview-thumb">`;
+        rmBtn.style.display = 'inline-flex';
+      } else {
+        wrap.innerHTML = '';
+        rmBtn.style.display = 'none';
+      }
+    }
+
+    function renderExtraPreviews() {
+      const wrap = document.getElementById('extra-preview-wrap');
+      wrap.innerHTML = additionalImages.map((url, idx) => `
+        <div style="position: relative;">
+          <img src="${escapeHtml(url)}" alt="Story photo ${idx + 1}" class="img-preview-thumb">
+          <button type="button" data-rm-extra="${idx}" style="position:absolute; top:4px; right:4px; background:rgba(0,0,0,0.7); color:#FFF; border:none; border-radius:50%; width:22px; height:22px; cursor:pointer; font-size:0.75rem;">&times;</button>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('[data-rm-extra]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          additionalImages.splice(Number(btn.getAttribute('data-rm-extra')), 1);
+          renderExtraPreviews();
+        });
+      });
+    }
+
+    async function uploadImageFile(file, statusEl) {
+      const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowed.includes(file.type)) {
+        throw new Error('Only JPEG, PNG, and WebP images are allowed.');
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('Image exceeds the 5 MB maximum size.');
+      }
+      if (window.authManager && typeof window.authManager.ensureValidSession === 'function') {
+        const chk = await window.authManager.ensureValidSession();
+        if (!chk.ok) throw new Error(chk.message || 'Please sign in again to upload images.');
+      }
+      statusEl.textContent = 'Uploading image...';
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch(`${API_BASE}/experiences/images/upload`, {
+        method: 'POST',
+        headers: getAuthHeaders(false),
+        body: fd
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || 'Image upload failed.');
+      statusEl.textContent = 'Image uploaded successfully.';
+      return data;
+    }
+
+    async function loadForEdit() {
+      if (!editId) return;
+      try {
+        const res = await fetch(`${API_BASE}/experiences/${encodeURIComponent(editId)}`, {
+          headers: getAuthHeaders(false)
+        });
+        if (!res.ok) throw new Error('Could not load story for editing.');
+        const data = await res.json();
+        const story = data.experience;
+        const curUser = window.authManager ? window.authManager.getUser() : null;
+        if (!story || !curUser || story.author_id !== curUser.id) {
+          showAlert('You do not have permission to edit this story.', 'error');
+          return;
+        }
+        editingStory = story;
+        document.getElementById('exp-title').value = story.title || '';
+        document.getElementById('exp-category').value = story.category || '';
+        document.getElementById('exp-language').value = story.language || 'en';
+        document.getElementById('exp-summary').value = story.summary || '';
+        document.getElementById('exp-content').value = story.content || '';
+        document.getElementById('exp-confirm').checked = !!story.author_confirmed;
+        coverImageUrl = story.cover_image_url || null;
+        coverImagePath = story.cover_image_path || null;
+        additionalImages = Array.isArray(story.additional_images) ? [...story.additional_images] : [];
+        renderCoverPreview();
+        renderExtraPreviews();
+        updateCounters();
+
+        const revNotice = document.getElementById('revision-notice');
+        if (story.status === 'published') {
+          document.getElementById('submit-page-title').textContent = 'Propose Revision to Published Story';
+          document.getElementById('btn-save-draft').style.display = 'none';
+          revNotice.textContent = 'ℹ️ Editing a published story creates a pending revision for administrator review. Your live story will remain unchanged until approved.';
+          revNotice.style.display = 'block';
+        } else if (story.status === 'rejected') {
+          document.getElementById('submit-page-title').textContent = 'Edit & Resubmit Story';
+          revNotice.textContent = `Admin feedback: ${story.rejection_reason || 'Please revise and resubmit.'}`;
+          revNotice.style.display = 'block';
+        } else {
+          document.getElementById('submit-page-title').textContent = 'Edit Draft Story';
+        }
+      } catch (e) {
+        showAlert(e.message || 'Unable to load story.', 'error');
+      }
+    }
+
+    async function saveStory(targetStatus) {
+      if (isSaving) return;
+      showAlert('');
+
+      const title = document.getElementById('exp-title').value.trim();
+      const category = document.getElementById('exp-category').value;
+      const language = document.getElementById('exp-language').value;
+      const summary = document.getElementById('exp-summary').value.trim();
+      const content = document.getElementById('exp-content').value.trim();
+      const confirmed = document.getElementById('exp-confirm').checked;
+
+      if (!title || title.length > 150) return showAlert('Please enter a title (1 to 150 characters).');
+      if (!category) return showAlert('Please select a category.');
+      if (!summary || summary.length > 300) return showAlert('Please enter a short summary (1 to 300 characters).');
+      if (!content || content.length > 20000) return showAlert('Please write your story content (1 to 20,000 characters).');
+      if (targetStatus === 'pending_review' && !confirmed) {
+        return showAlert('Please check the confirmation box before submitting your story for review.');
+      }
+
+      if (window.authManager && typeof window.authManager.ensureValidSession === 'function') {
+        const chk = await window.authManager.ensureValidSession();
+        if (!chk.ok) {
+          return showAlert(chk.message || 'Your session expired. Please sign in again.');
+        }
+      }
+
+      isSaving = true;
+      const btnDraft = document.getElementById('btn-save-draft');
+      const btnSub = document.getElementById('btn-submit-review');
+      btnDraft.disabled = true;
+      btnSub.disabled = true;
+
+      try {
+        const payload = {
+          title, summary, content, category, language,
+          cover_image_url: coverImageUrl,
+          cover_image_path: coverImagePath,
+          additional_images: additionalImages,
+          status: targetStatus,
+          author_confirmed: confirmed
+        };
+        const isEdit = !!editingStory;
+        const url = isEdit ? `${API_BASE}/experiences/${encodeURIComponent(editingStory.id)}` : `${API_BASE}/experiences`;
+        const method = isEdit ? 'PUT' : 'POST';
+
+        const res = await fetch(url, {
+          method,
+          headers: getAuthHeaders(true),
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'Could not save story.');
+
+        showAlert(data.message || 'Saved successfully! Redirecting to My Stories...', 'success');
+        setTimeout(() => { window.location.href = 'my-experiences.html'; }, 1100);
+      } catch (e) {
+        showAlert(e.message || 'Failed to save story.', 'error');
+      } finally {
+        isSaving = false;
+        btnDraft.disabled = false;
+        btnSub.disabled = false;
+      }
+    }
+
+    async function initSubmitPage() {
+      const guard = document.getElementById('submit-auth-guard');
+      const card = document.getElementById('submit-form-card');
+      const isAuth = !!(window.authManager && window.authManager.isAuthenticated());
+
+      if (!isAuth) {
+        guard.style.display = 'block';
+        card.style.display = 'none';
+        return;
+      }
+      if (window.authManager && typeof window.authManager.ensureValidSession === 'function') {
+        const chk = await window.authManager.ensureValidSession();
+        if (!chk.ok && !chk.temporary) {
+          guard.style.display = 'block';
+          card.style.display = 'none';
+          return;
+        }
+      }
+      guard.style.display = 'none';
+      card.style.display = 'block';
+      updateCounters();
+      if (editId) await loadForEdit();
+    }
+
+    ['exp-title', 'exp-summary', 'exp-content'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateCounters);
+    });
+
+    document.getElementById('btn-mode-write').addEventListener('click', () => {
+      document.getElementById('exp-content').style.display = 'block';
+      document.getElementById('exp-preview-pane').style.display = 'none';
+      document.getElementById('btn-mode-write').className = 'btn btn-primary';
+      document.getElementById('btn-mode-preview').className = 'btn btn-secondary';
+    });
+
+    document.getElementById('btn-mode-preview').addEventListener('click', () => {
+      document.getElementById('exp-preview-pane').innerHTML = renderSafePreview(document.getElementById('exp-content').value);
+      document.getElementById('exp-content').style.display = 'none';
+      document.getElementById('exp-preview-pane').style.display = 'block';
+      document.getElementById('btn-mode-preview').className = 'btn btn-primary';
+      document.getElementById('btn-mode-write').className = 'btn btn-secondary';
+    });
+
+    document.getElementById('exp-cover-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('cover-upload-status');
+      try {
+        const data = await uploadImageFile(file, statusEl);
+        coverImageUrl = data.image_url;
+        coverImagePath = data.image_path;
+        renderCoverPreview();
+      } catch (err) {
+        statusEl.textContent = '⚠️ ' + err.message;
+      }
+    });
+
+    document.getElementById('btn-remove-cover').addEventListener('click', () => {
+      coverImageUrl = null;
+      coverImagePath = null;
+      document.getElementById('exp-cover-file').value = '';
+      document.getElementById('cover-upload-status').textContent = '';
+      renderCoverPreview();
+    });
+
+    document.getElementById('exp-extra-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('extra-upload-status');
+      if (additionalImages.length >= 5) {
+        statusEl.textContent = '⚠️ Maximum 5 additional images allowed.';
+        return;
+      }
+      try {
+        const data = await uploadImageFile(file, statusEl);
+        additionalImages.push(data.image_url);
+        renderExtraPreviews();
+        e.target.value = '';
+      } catch (err) {
+        statusEl.textContent = '⚠️ ' + err.message;
+      }
+    });
+
+    document.getElementById('btn-save-draft').addEventListener('click', () => saveStory('draft'));
+    document.getElementById('btn-submit-review').addEventListener('click', () => saveStory('pending_review'));
+    document.getElementById('btn-submit-signin').addEventListener('click', () => {
+      if (window.authManager) window.authManager.openModal({ defaultTab: 'login', onSuccess: initSubmitPage });
+    });
+
+    window.addEventListener('mingalarmate:auth-changed', initSubmitPage);
+    document.addEventListener('DOMContentLoaded', () => setTimeout(initSubmitPage, 100));
+  </script>
+</body>
+</html>
